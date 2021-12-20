@@ -1,0 +1,10 @@
+build/
+log/
+__pycache__/
+.vscode/
+*.log
+*.txt
+!CMakeLists.txt
+!data/map_example.txt
+*.png
+!data/map_example.png

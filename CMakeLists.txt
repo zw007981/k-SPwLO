@@ -1,0 +1,49 @@
+project(k-SPwLO)
+cmake_minimum_required(VERSION 3.16)
+set(CMAKE_CXX_STANDARD 17)
+
+# See https://bugzilla.redhat.com/show_bug.cgi?id=1485641 for details.
+if("${CMAKE_CXX_COMPILER_ID}" STREQUAL "GNU")
+  add_definitions(-fno-new-ttp-matching)
+endif()
+# 开启缓存预编译。常用命令：安装：sudo apt install ccache；查看运行数据：ccache -s。
+find_program(CCACHE_PROGRAM ccache)
+if(CCACHE_PROGRAM)
+  message(STATUS "在k-SPwLO中开启缓存预编译。")
+  set_property(GLOBAL PROPERTY RULE_LAUNCH_COMPILE ccache)
+  set_property(GLOBAL PROPERTY RULE_LAUNCH_LINK ccache)
+endif()
+
+# 运行基于k-SPwLO的路径规划求解器。
+set(Boost_USE_MULTITHREADED TRUE)
+add_definitions(-DBOOST_LOG_DYN_LTINK)
+find_package(
+  Boost REQUIRED
+  COMPONENTS log date_time
+  REQUIRED)
+file(
+  GLOB
+  SOLVER_SRC
+  CONFIGURE_DEPENDS
+  "src/utils/logger/*.cpp"
+  "src/utils/*.cpp"
+  "src/map/vertex_finder/*.cpp"
+  "src/map/*.cpp")
+add_executable(run_solver src/main.cpp ${SOLVER_SRC})
+target_link_libraries(run_solver ${Boost_LIBRARIES})
+
+# 运行单元测试。
+enable_testing()
+include(GoogleTest)
+find_package(GTest REQUIRED)
+file(GLOB TEST_SRC CONFIGURE_DEPENDS "tests/*.t.cpp")
+add_executable(test_solver ${SOLVER_SRC} ${TEST_SRC})
+target_link_libraries(test_solver ${Boost_LIBRARIES} gmock gtest)
+gtest_discover_tests(test_solver XML_OUTPUT_DIR ${CMAKE_CURRENT_BINARY_DIR}/Testing)
+
+# 开启预编译头。
+message(STATUS "在k-SPwLO中开启预编译头。")
+file(GLOB HEADER_TO_PRECOMPILE "src/map/vertex_finder/*.h" "src/utils/*.h"
+     "src/utils/logger/*.h")
+target_precompile_headers(run_solver PUBLIC ${PP_SERVER_HEADER})
+target_precompile_headers(test_solver PUBLIC ${PP_SERVER_HEADER})
