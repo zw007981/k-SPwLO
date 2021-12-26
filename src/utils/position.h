@@ -19,7 +19,7 @@ struct Position {
     }
     // 得到距离另外一个节点的Manhattan距离。
     double getManhattanDistance(const Position& another) const;
-    // 转化为std::string以方后续便打印。
+    // 转化为std::string以方便后续打印。
     std::string toString() const;
     // x坐标。
     double x { 0.0 };
