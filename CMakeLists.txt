@@ -1,12 +1,12 @@
-project(k-SPwLO)
 cmake_minimum_required(VERSION 3.16)
+project(k-SPwLO)
 set(CMAKE_CXX_STANDARD 17)
 
 # See https://bugzilla.redhat.com/show_bug.cgi?id=1485641 for details.
 if("${CMAKE_CXX_COMPILER_ID}" STREQUAL "GNU")
   add_definitions(-fno-new-ttp-matching)
 endif()
-# 开启缓存预编译。常用命令：安装：sudo apt install ccache；查看运行数据：ccache -s。
+# 开启缓存预编译。
 find_program(CCACHE_PROGRAM ccache)
 if(CCACHE_PROGRAM)
   message(STATUS "在k-SPwLO中开启缓存预编译。")
@@ -41,9 +41,9 @@ add_executable(test_solver ${SOLVER_SRC} ${TEST_SRC})
 target_link_libraries(test_solver ${Boost_LIBRARIES} gmock gtest)
 gtest_discover_tests(test_solver XML_OUTPUT_DIR ${CMAKE_CURRENT_BINARY_DIR}/Testing)
 
-# 开启预编译头。
-message(STATUS "在k-SPwLO中开启预编译头。")
+# 开启头文件预编译。
+message(STATUS "在k-SPwLO中开启头文件预编译。")
 file(GLOB HEADER_TO_PRECOMPILE "src/map/vertex_finder/*.h" "src/utils/*.h"
      "src/utils/logger/*.h")
-target_precompile_headers(run_solver PUBLIC ${PP_SERVER_HEADER})
-target_precompile_headers(test_solver PUBLIC ${PP_SERVER_HEADER})
+target_precompile_headers(run_solver PRIVATE ${HEADER_TO_PRECOMPILE})
+target_precompile_headers(test_solver PRIVATE ${HEADER_TO_PRECOMPILE})
