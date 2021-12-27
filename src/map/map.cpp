@@ -36,6 +36,15 @@ double Map::getWeightOfEdge(const Edge& edge) const
     return getWeightOfEdge(edge.first, edge.second);
 }
 
+std::string Map::getInfoOfNode(NodeID node_id) const
+{
+    std::ostringstream info_of_node;
+    Position pos = this->getNodePosFromID(node_id);
+    info_of_node << "#" << node_id << ":[x:" << round(pos.x * 100) / 100.0
+                 << ",y:" << round(pos.y * 100) / 100.0 << "]";
+    return info_of_node.str();
+}
+
 void Map::loadMapInfoFromFile(const std::string& map_file_path, std::vector<k_SPwLO::Edge>& edges_to_add,
     std::vector<double>& weights_of_edges)
 {
