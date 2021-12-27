@@ -21,6 +21,7 @@ namespace test_path {
 
     TEST_F(TestPathFixture, testInitializePath)
     {
+        LOG(logging::info) << path->getInfoOfPath(*map);
         EXPECT_EQ(path->size(), 4);
         EXPECT_NEAR(path->getCost(), 3.0, 0.001);
         EXPECT_EQ((path->nodes == std::deque<k_SPwLO::NodeID> { 1, 2, 3, 4 }), true);

@@ -4,6 +4,7 @@
 #include <map>
 #include <numeric>
 #include <stdexcept>
+#include <string>
 
 #include "../map/map.h"
 #include "logger/Logging.h"
@@ -25,6 +26,8 @@ struct Path {
     bool empty() const { return this->nodes.empty(); }
     // 得到路径的cost。
     double getCost() const { return this->cost; }
+    // 得到以string的形式返回的路径信息以方便后续打印。
+    std::string getInfoOfPath(const Map& map) const;
     // 判断此路径中是否有一条边edge。
     bool containsEdge(const Edge& edge) const { return this->edge_to_weight.count(edge) == 1; }
     // 将编号为node id的点加入路径末尾。

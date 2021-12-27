@@ -56,6 +56,23 @@ void Path::emplaceBack(NodeID node_id, const Map& map)
     }
 }
 
+std::string Path::getInfoOfPath(const Map& map) const
+{
+    std::ostringstream info_of_path;
+    info_of_path << "Path info: cost = " << this->cost << ", details = ";
+    bool is_first_element = true;
+    for (auto node : this->nodes) {
+        if (is_first_element) {
+            info_of_path << map.getInfoOfNode(node);
+            is_first_element = false;
+        } else {
+            info_of_path << "-->" << map.getInfoOfNode(node);
+        }
+    }
+    info_of_path << ".";
+    return info_of_path.str();
+}
+
 Path Path::emplaceBackToGenerateNewPath(NodeID node_id, const Map& map) const
 {
     Path new_path(*this);
