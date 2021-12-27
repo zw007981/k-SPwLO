@@ -25,10 +25,11 @@ file(
   GLOB
   SOLVER_SRC
   CONFIGURE_DEPENDS
-  "src/utils/logger/*.cpp"
-  "src/utils/*.cpp"
   "src/map/vertex_finder/*.cpp"
-  "src/map/*.cpp")
+  "src/map/*.cpp"
+  "src/solver/*.cpp"
+  "src/utils/logger/*.cpp"
+  "src/utils/*.cpp")
 add_executable(run_solver src/main.cpp ${SOLVER_SRC})
 target_link_libraries(run_solver ${Boost_LIBRARIES})
 
