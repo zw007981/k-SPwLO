@@ -1,8 +1,10 @@
 #pragma once
 
+#include <algorithm>
 #include <deque>
 #include <map>
 #include <numeric>
+#include <optional>
 #include <stdexcept>
 #include <string>
 
@@ -26,14 +28,18 @@ struct Path {
     bool empty() const { return this->nodes.empty(); }
     // 得到路径的cost。
     double getCost() const { return this->cost; }
+    // 得到路径中最后一个节点的id，如果路径为空则返回-1。
+    NodeID end() const;
     // 将路径信息以std::string形式返回以方便后续打印。
     std::string getInfoOfPath(const Map& map) const;
+    // 判断此路径中是否有一个点。
+    bool containsNode(NodeID node) const;
     // 判断此路径中是否有一条边edge。
     bool containsEdge(const Edge& edge) const { return this->edge_to_weight.count(edge) == 1; }
     // 将编号为node id的点加入路径末尾。
     void emplaceBack(NodeID node_id, const Map& map);
-    // 将编号为node id的点加入路径末尾生成一条新的路径。
-    Path emplaceBackToGenerateNewPath(NodeID node_id, const Map& map) const;
+    // 尝试将编号为node id的点加入路径末尾生成一条新的路径。
+    std::optional<Path> emplaceBackToGenerateNewPath(NodeID node_id, const Map& map) const;
     // 计算与另一条曲线的相似度Sim(this, another)。
     inline double getSimilarity(const Path& another) const
     {
@@ -51,6 +57,20 @@ struct Path {
             return overlap / another.getCost();
         }
     }
+    // Check whether this < P_LO another(Lemma2).
+    inline bool lessThanPLO(const Path& another, const std::vector<Path>& solution) const
+    {
+        // l_this < l_another and for any p in solution, Sim(this,p) <= Sim(another,p).
+        if (this->cost < another.getCost()) {
+            for (const auto& p : solution) {
+                if (this->getSimilarity(p) > another.getSimilarity(p)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
     // 比较两条路径的路径点是否相等。
     inline bool operator==(const Path& another) const
     {
@@ -59,7 +79,11 @@ struct Path {
     // 以路径的cost作为标准比较一条路径是否小于另一条。
     inline bool operator<(const Path& another) const
     {
-        return this->cost < another.cost;
+        if (this->cost != another.getCost()) {
+            return this->cost < another.getCost();
+        } else {
+            return this->nodes < another.nodes;
+        }
     }
 
     // 此路径中包含的路径点。
