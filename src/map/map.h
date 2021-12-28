@@ -23,6 +23,8 @@ public:
     double getWeightOfEdge(NodeID src_node_id, NodeID dst_node_id) const;
     // 得到一条边edge的weight，如果这条边不存在则返回-1.0。
     double getWeightOfEdge(const Edge& edge) const;
+    // 计算src id和dst id之间的曼哈顿距离，若其中有一个点不合法则返回-1。
+    double getManhattanDistance(NodeID src_id, NodeID dst_id) const;
     // 将节点信息以std::string形式返回以方便后续打印。
     std::string getInfoOfNode(NodeID node_id) const;
 

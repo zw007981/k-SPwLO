@@ -36,6 +36,14 @@ double Map::getWeightOfEdge(const Edge& edge) const
     return getWeightOfEdge(edge.first, edge.second);
 }
 
+double Map::getManhattanDistance(NodeID src_id, NodeID dst_id) const
+{
+    if (node_id_to_pos.count(src_id) == -1 || node_id_to_pos.count(dst_id) == -1) {
+        return -1;
+    }
+    return getNodePosFromID(src_id).getManhattanDistance(getNodePosFromID(dst_id));
+}
+
 std::string Map::getInfoOfNode(NodeID node_id) const
 {
     std::ostringstream info_of_node;
