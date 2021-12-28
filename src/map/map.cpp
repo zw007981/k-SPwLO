@@ -40,7 +40,7 @@ std::string Map::getInfoOfNode(NodeID node_id) const
 {
     std::ostringstream info_of_node;
     Position pos = this->getNodePosFromID(node_id);
-    info_of_node << "#" << node_id << ":[x:" << round(pos.x * 100) / 100.0
+    info_of_node << "#" << node_id << "[x:" << round(pos.x * 100) / 100.0
                  << ",y:" << round(pos.y * 100) / 100.0 << "]";
     return info_of_node.str();
 }
