@@ -21,14 +21,25 @@ namespace test_path {
 
     TEST_F(TestPathFixture, testInitializePath)
     {
-        LOG(logging::info) << path->getInfoOfPath(*map);
         EXPECT_EQ(path->size(), 4);
+        EXPECT_EQ(path->empty(), false);
         EXPECT_NEAR(path->getCost(), 3.0, 0.001);
         EXPECT_EQ((path->nodes == std::deque<k_SPwLO::NodeID> { 1, 2, 3, 4 }), true);
         EXPECT_EQ(path->edge_to_weight.size(), 3);
         for (const auto& [edge, weight] : path->edge_to_weight) {
             EXPECT_NEAR(weight, 1.0, 0.001);
         }
+        EXPECT_EQ(path->end(), 4);
+        EXPECT_EQ(path->containsEdge(std::make_pair(1,2)), true);
+        EXPECT_EQ(path->containsEdge(std::make_pair(2,3)), true);
+        EXPECT_EQ(path->containsEdge(std::make_pair(3,4)), true);
+        Path empty_path;
+        EXPECT_EQ(empty_path.size(), 0);
+        EXPECT_EQ(empty_path.empty(), true);
+        EXPECT_NEAR(empty_path.getCost(), 0.0, 0.001);
+        EXPECT_EQ((empty_path.nodes == std::deque<k_SPwLO::NodeID> {}), true);
+        EXPECT_EQ(empty_path.edge_to_weight.size(), 0);
+        EXPECT_EQ(empty_path.end(), -1);
     }
 
     TEST_F(TestPathFixture, testInitializePathUsingAnotherPath)
@@ -55,9 +66,9 @@ namespace test_path {
 
     TEST_F(TestPathFixture, testEmplaceBack)
     {
-        Path new_path = path->emplaceBackToGenerateNewPath(5, *map);
-        EXPECT_EQ((new_path.nodes == std::deque<k_SPwLO::NodeID> { 1, 2, 3, 4, 5 }), true);
-        EXPECT_NEAR(new_path.cost, 4.0, 0.001);
+        std::optional<Path> new_path = path->emplaceBackToGenerateNewPath(5, *map);
+        EXPECT_EQ((new_path.value().nodes == std::deque<k_SPwLO::NodeID> { 1, 2, 3, 4, 5 }), true);
+        EXPECT_NEAR(new_path.value().cost, 4.0, 0.001);
         path->emplaceBack(12, *map);
         EXPECT_EQ((path->nodes == std::deque<k_SPwLO::NodeID> { 1, 2, 3, 4, 12 }), true);
         EXPECT_NEAR(path->cost, 4.0, 0.001);
@@ -65,18 +76,19 @@ namespace test_path {
 
     TEST_F(TestPathFixture, testEmplaceBackAnInvalidNode)
     {
-        EXPECT_THROW(path->emplaceBack(4, *map), std::invalid_argument);
-        EXPECT_THROW(path->emplaceBackToGenerateNewPath(10, *map), std::invalid_argument);
+        EXPECT_THROW(path->emplaceBack(10, *map), std::invalid_argument);
+        std::optional<Path> new_path = path->emplaceBackToGenerateNewPath(4, *map);
+        EXPECT_EQ(new_path.has_value(), false);
     }
 
     TEST_F(TestPathFixture, testEmplaceBackForEmptyPath)
     {
         Path empty_path;
         EXPECT_EQ(empty_path.empty(), true);
-        Path new_path = empty_path.emplaceBackToGenerateNewPath(1, *map);
-        EXPECT_EQ(new_path.nodes, std::deque<k_SPwLO::NodeID> { 1 });
-        EXPECT_EQ(new_path.edge_to_weight.empty(), true);
-        EXPECT_NEAR(new_path.cost, 0.0, 0.001);
+        std::optional<Path> new_path = empty_path.emplaceBackToGenerateNewPath(1, *map);
+        EXPECT_EQ(new_path.value().nodes, std::deque<k_SPwLO::NodeID> { 1 });
+        EXPECT_EQ(new_path.value().edge_to_weight.empty(), true);
+        EXPECT_NEAR(new_path.value().cost, 0.0, 0.001);
         empty_path.emplaceBack(1, *map);
         EXPECT_EQ(empty_path.nodes, std::deque<k_SPwLO::NodeID> { 1 });
         EXPECT_EQ(empty_path.edge_to_weight.empty(), true);
