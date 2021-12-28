@@ -25,7 +25,7 @@ namespace test_multi_pass_solver {
 
     TEST_F(TestMultiPassSolverFixture, testFindKShortestPaths)
     {
-        auto solution = solver->findKShortestPaths(0, 56, 1, 0.5);
+        auto solution = solver->findKShortestPaths(0, 56, 3, 0.5);
         int zw = 233;
     }
 }
