@@ -7,8 +7,9 @@
 namespace k_SPwLO {
 class MultiPassSolver : public BaseSolver {
 public:
-    explicit MultiPassSolver(const Map& _map)
+    explicit MultiPassSolver(const Map& _map, bool _use_heuristic_cost = true)
         : map(_map)
+        , use_heuristic_cost(_use_heuristic_cost)
     {
         this->type = SolverType::MULTI_PASS;
         LOG(logging::info) << "基于MultiPass算法的求解器初始化完成。";
@@ -25,6 +26,8 @@ private:
     bool checkLemma2(const Path& new_path, const std::vector<Path>& solution) const;
 
 private:
+    // 从queue中抛出最短的路径时是否使用heuristic cost代替cost。
+    bool use_heuristic_cost { true };
     // 用于规划路径的地图。
     const Map& map;
     // 用于存储路径的min-priority queue。
