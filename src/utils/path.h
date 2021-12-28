@@ -20,6 +20,7 @@ struct Path {
         : nodes(another.nodes)
         , edge_to_weight(another.edge_to_weight)
         , cost(another.cost)
+        , heuristic_cost(another.heuristic_cost)
     {
     }
     // 得到路径中点的数量。
@@ -40,6 +41,8 @@ struct Path {
     void emplaceBack(NodeID node_id, const Map& map);
     // 尝试将编号为node id的点加入路径末尾生成一条新的路径。
     std::optional<Path> emplaceBackToGenerateNewPath(NodeID node_id, const Map& map) const;
+    // 设置这条路径的heuristic cost，不得小于自身的cost。
+    void setHeuristicCost(double _heuristic_cost);
     // 计算与另一条曲线的相似度Sim(this, another)。
     inline double getSimilarity(const Path& another) const
     {
@@ -79,8 +82,8 @@ struct Path {
     // 以路径的cost作为标准比较一条路径是否小于另一条。
     inline bool operator<(const Path& another) const
     {
-        if (this->cost != another.getCost()) {
-            return this->cost < another.getCost();
+        if (this->heuristic_cost != another.heuristic_cost) {
+            return this->heuristic_cost < another.heuristic_cost;
         } else {
             return this->nodes < another.nodes;
         }
@@ -92,5 +95,7 @@ struct Path {
     std::map<Edge, double> edge_to_weight;
     // 机器人经过此路径的cost。
     double cost { 0.0 };
+    // 预估机器人经过此路径最终到达终点的cost，不特殊设置的情况下与cost相同。
+    double heuristic_cost { 0.0 };
 };
 }

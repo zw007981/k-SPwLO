@@ -26,6 +26,7 @@ Path::Path(const std::deque<NodeID>& _nodes, const Map& map)
             }
         }
     }
+    this->heuristic_cost = this->cost;
 }
 
 k_SPwLO::NodeID Path::end() const
@@ -65,6 +66,7 @@ void Path::emplaceBack(NodeID node_id, const Map& map)
         this->nodes.emplace_back(node_id);
         this->edge_to_weight.clear();
         this->cost = 0.0;
+        this->heuristic_cost = 0.0;
     } else if (this->containsNode(node_id) == true) {
         LOG(logging::trace) << "Path is supposed to be loopless, but try to add a node " << map.getInfoOfNode(node_id)
                             << " to path( " << this->getInfoOfPath(map) << ")!!!";
@@ -80,6 +82,7 @@ void Path::emplaceBack(NodeID node_id, const Map& map)
         this->nodes.emplace_back(node_id);
         this->edge_to_weight[std::make_pair(this->nodes.back(), node_id)] = weight_of_edge;
         this->cost += weight_of_edge;
+        this->heuristic_cost = this->cost;
     }
 }
 
@@ -92,4 +95,11 @@ std::optional<Path> Path::emplaceBackToGenerateNewPath(NodeID node_id, const Map
         return std::optional<Path>();
     }
     return std::make_optional(new_path);
+}
+
+void Path::setHeuristicCost(double _heuristic_cost)
+{
+    if (_heuristic_cost > this->cost) {
+        this->heuristic_cost = _heuristic_cost;
+    }
 }
