@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../container/min_priority_queue.h"
 #include "Dijkstra_solver.h"
 #include "base_solver.h"
 
@@ -12,11 +13,23 @@ public:
         this->type = SolverType::MULTI_PASS;
         LOG(logging::info) << "基于MultiPass算法的求解器初始化完成。";
     }
-    // 基于MultiPass算法寻找至多k条起始于src id，终止于dst id且互相之间相似度不大于theta的路径。
-    std::vector<Path> findKShortestPaths(NodeID src_id, NodeID dst_id, int k, double theta) const override;
+    // 基于MultiPass算法寻找至多k条起始于src id，终止于dst id且互相之间相似度小于theta的路径。
+    std::vector<Path> findKShortestPaths(NodeID src_id, NodeID dst_id, int k, double theta) override;
+
+private:
+    // 尝试找到一条与solution中路径的相似度小于theta的路径，如果能找到则加入到solution中并返回true，如果不能找到则返回false。
+    bool tryToAddAlternativePath(NodeID src_id, NodeID dst_id, double theta, std::vector<Path>& solution);
+    // 检查new path是否符合Lemma1，即与已有solution的相似度必须小于theta。
+    bool checkLemma1(const Path& new_path, const std::vector<Path>& solution, double theta) const;
+    // 检查new path是否符合Lemma2，即存在p_c < new_path。
+    bool checkLemma2(const Path& new_path, const std::vector<Path>& solution) const;
 
 private:
     // 用于规划路径的地图。
     const Map& map;
+    // 用于存储路径的min-priority queue。
+    MinPriorityQueue queue;
+    // 之前访问过已经排除可能性的路径。
+    std::set<Path> visited_paths;
 };
 }

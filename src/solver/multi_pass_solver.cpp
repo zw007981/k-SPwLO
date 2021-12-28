@@ -2,7 +2,7 @@
 
 using k_SPwLO::MultiPassSolver;
 
-std::vector<k_SPwLO::Path> MultiPassSolver::findKShortestPaths(NodeID src_id, NodeID dst_id, int k, double theta) const
+std::vector<k_SPwLO::Path> MultiPassSolver::findKShortestPaths(NodeID src_id, NodeID dst_id, int k, double theta)
 {
     checkInput(src_id, dst_id, k, theta, this->map);
     std::vector<Path> solution;
@@ -16,5 +16,84 @@ std::vector<k_SPwLO::Path> MultiPassSolver::findKShortestPaths(NodeID src_id, No
         return solution;
     }
     solution.emplace_back(shortest_path);
+    this->visited_paths.clear();
+    // Line#2: while |P_LO| < k and last round updated P_LO do.
+    while (solution.size() < k) {
+        bool update_solution_last_round = tryToAddAlternativePath(src_id, dst_id, theta, solution);
+        if (update_solution_last_round == false) {
+            break;
+        }
+    }
     return solution;
+}
+
+bool MultiPassSolver::tryToAddAlternativePath(NodeID src_id, NodeID dst_id, double theta, std::vector<Path>& solution)
+{
+    // Line#3: initialize min-priority queue Q with <s, empty>.
+    this->queue = MinPriorityQueue { Path(std::deque<NodeID> { src_id }, this->map) };
+    // Line#5: while Q not empty do.
+    while (!this->queue.empty()) {
+        Path current_path = this->queue.popPath();
+        // Line#8: update result set.
+        if (current_path.end() == dst_id) {
+            solution.emplace_back(current_path);
+            return true;
+        }
+        // Line#11: foreach outgoing edge (n, n_c) in E do.
+        for (auto [e_i, e_end] = boost::out_edges(current_path.end(), this->map.graph); e_i != e_end; ++e_i) {
+            NodeID n_c = boost::target(*e_i, this->map.graph);
+            std::optional<Path> p_c = current_path.emplaceBackToGenerateNewPath(n_c, this->map);
+            if (p_c.has_value() == false) {
+                continue;
+            }
+            // Line#12: expand path p_c.
+            Path new_path = p_c.value();
+            // Line#14: pruned by Lemma 1.
+            if (checkLemma1(new_path, solution, theta) == false) {
+                this->visited_paths.insert(new_path);
+                continue;
+            }
+            // Line#16: pruned by Lemma 2.
+            if (checkLemma2(new_path, solution) == false) {
+                continue;
+            }
+            if (this->visited_paths.count(new_path) == 1) {
+                continue;
+            }
+            // Line#18: remove from Q all p_c < P_LO p_c'.
+            auto prev_all_paths = this->queue.getAllPaths();
+            for (const auto& prev_path : prev_all_paths) {
+                if (new_path.lessThanPLO(prev_path, solution) == true) {
+                    this->queue.removePath(prev_path);
+                }
+            }
+            // 将路径cost加上到终点的heuristic distance以加快搜索。
+            // new_path.cost += this->map.getManhattanDistance(new_path.end(), dst_id);
+            // Line#19: Q.push(<n_c, p_c>).
+            this->queue.pushPath(new_path);
+        }
+    }
+    return false;
+}
+
+bool MultiPassSolver::checkLemma1(const Path& new_path, const std::vector<Path>& solution, double theta) const
+{
+    for (const auto& previous_path : solution) {
+        if (new_path.getSimilarity(previous_path) >= theta) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool MultiPassSolver::checkLemma2(const Path& new_path, const std::vector<Path>& solution) const
+{
+    for (const auto& p_c : this->queue.getAllPaths()) {
+        if (new_path.end() == p_c.end()) {
+            if (p_c.lessThanPLO(new_path, solution) == true) {
+                return false;
+            }
+        }
+    }
+    return true;
 }
