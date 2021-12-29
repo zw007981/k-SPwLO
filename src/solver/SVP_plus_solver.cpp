@@ -1,4 +1,4 @@
-#include "SVP_plus.h"
+#include "SVP_plus_solver.h"
 
 using k_SPwLO::SVPPlusSolver;
 
