@@ -10,6 +10,7 @@ namespace k_SPwLO {
 enum class SolverType {
     UNDEFINED,
     MULTI_PASS,
+    SVP_PLUS,
     ONE_PASS_PLUS,
     ESX
 };
