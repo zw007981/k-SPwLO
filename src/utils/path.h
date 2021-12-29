@@ -97,7 +97,7 @@ struct Path {
     std::map<Edge, double> edge_to_weight;
     // 机器人经过此路径的cost。
     double cost { 0.0 };
-    // 预估机器人经过此路径最终到达终点的cost，不特殊设置的情况下与cost相同。
+    // 预估机器人经过此路径最终到达终点的代价，不特殊设置的情况下与cost相同。
     double heuristic_cost { 0.0 };
 };
 }
