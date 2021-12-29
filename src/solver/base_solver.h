@@ -3,6 +3,7 @@
 #include <stdexcept>
 
 #include "../map/map.h"
+#include "../utils/logger/Logging.h"
 #include "../utils/path.h"
 
 namespace k_SPwLO {
@@ -23,6 +24,8 @@ public:
     virtual std::vector<Path> findKShortestPaths(NodeID src_id, NodeID dst_id, int k, double theta) = 0;
     // 检测输入的合法性，如果不合法则抛出异常。
     void checkInput(NodeID src_id, NodeID dst_id, int k, double theta, const Map& map) const;
+    // 将输入信息打印到日志中。
+    void printInputInfo(NodeID src_id, NodeID dst_id, int k, double theta, const Map& map) const;
     // 返回此求解器的种类。
     SolverType getSolverType() const { return this->type; };
 
