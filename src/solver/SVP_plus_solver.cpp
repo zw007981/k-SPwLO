@@ -20,7 +20,7 @@ std::vector<k_SPwLO::Path> SVPPlusSolver::findKShortestPaths(NodeID src_id, Node
     this->queue.clear();
     // 从路径规划起点开始扩展的ShortestPathTree。
     auto tree_from_src = std::make_shared<ShortestPathTree>(src_id, true, this->map);
-    // 从扩展到路径规划终点的ShortestPathTree。
+    // 向路径规划终点扩展的ShortestPathTree。
     auto tree_to_dst = std::make_shared<ShortestPathTree>(dst_id, false, this->map);
     // Line#5: Q.push(<n, d(s,n)+d(n,t)>).
     this->updateQueue(*tree_from_src, *tree_to_dst);
