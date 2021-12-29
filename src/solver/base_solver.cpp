@@ -26,6 +26,6 @@ void BaseSolver::printInputInfo(NodeID src_id, NodeID dst_id, int k, double thet
 {
     std::ostringstream info_to_print;
     info_to_print << "求解器输入：起点" << map.getInfoOfNode(src_id) << "-->终点" << map.getInfoOfNode(dst_id)
-                  << ",k = " << k << ", overlap limited theta = " << theta << "。";
+                  << "，k = " << k << "，similarity threshold theta = " << theta << "。";
     LOG(logging::info) << info_to_print.str();
 }
