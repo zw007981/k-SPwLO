@@ -72,7 +72,7 @@ void Map::loadMapInfoFromFile(const std::string& map_file_path, std::vector<k_SP
     // 读取所有节点的坐标。
     for (const auto& line : buffer) {
         auto src_node_split = StringSplit::split(StringSplit::split(line, ":")[0], ",");
-        if (src_node_split.size() != 2) {
+        if (src_node_split.size() < 2) {
             LOG(logging::error) << "Source node in " << line << " is invalid!!!";
             throw std::runtime_error("Source node invalid!!!");
         }
