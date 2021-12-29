@@ -16,7 +16,7 @@ public:
         : map(_map)
     {
         this->type = SolverType::SVP_PLUS;
-        LOG(logging::info) << "基于SVP_Plus算法的求解器初始化完成。";
+        LOG(logging::info) << "基于SVPPlus算法的求解器初始化完成。";
     }
     // 基于SVP_Plus算法寻找至多k条起始于src id，终止于dst id且互相之间相似度小于theta的路径。
     std::vector<Path> findKShortestPaths(NodeID src_id, NodeID dst_id, int k, double theta) override;
