@@ -7,5 +7,5 @@ namespace k_SPwLO {
 using NodeID = int;
 using Edge = std::pair<NodeID, NodeID>;
 using Graph = boost::adjacency_list<boost::vecS, boost::vecS, boost::bidirectionalS,
-    boost::no_property, boost::property<boost::edge_weight_t, NodeID>>;
+    boost::no_property, boost::property<boost::edge_weight_t, double>>;
 }
