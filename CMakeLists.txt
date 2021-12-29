@@ -2,10 +2,6 @@ cmake_minimum_required(VERSION 3.16)
 project(k-SPwLO)
 set(CMAKE_CXX_STANDARD 17)
 
-# See https://bugzilla.redhat.com/show_bug.cgi?id=1485641 for details.
-if("${CMAKE_CXX_COMPILER_ID}" STREQUAL "GNU")
-  add_definitions(-fno-new-ttp-matching)
-endif()
 # 开启缓存预编译。
 find_program(CCACHE_PROGRAM ccache)
 if(CCACHE_PROGRAM)
