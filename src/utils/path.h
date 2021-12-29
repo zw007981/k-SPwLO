@@ -9,6 +9,7 @@
 #include <string>
 
 #include "../map/map.h"
+#include "constants.h"
 #include "logger/Logging.h"
 
 namespace k_SPwLO {
@@ -84,7 +85,7 @@ struct Path {
     // 以路径的cost作为标准比较一条路径是否小于另一条。
     inline bool operator<(const Path& another) const
     {
-        if (this->heuristic_cost != another.heuristic_cost) {
+        if (fabs(this->heuristic_cost - another.heuristic_cost) > DOUBLE_EPS) {
             return this->heuristic_cost < another.heuristic_cost;
         } else {
             return this->nodes < another.nodes;
