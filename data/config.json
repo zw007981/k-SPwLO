@@ -1,0 +1,14 @@
+{
+    "?Solver": "使用的求解器类型，支持MultiPass, SVPPlus, OnePassPlus和ESX。",
+    "Solver": "SVPPlus",
+    "?SrcID": "起点坐标。",
+    "SrcID": 0,
+    "?DstID": "终点坐标。",
+    "DstID": 66,
+    "?K": "希望求解的路径的数量。",
+    "K": 3,
+    "?Theta": "The similarity threshold.",
+    "Theta": 0.5,
+    "?MapFilePath": "地图文件地址",
+    "MapFilePath": "../data/map_example.txt"
+}
