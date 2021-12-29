@@ -30,7 +30,6 @@ namespace test_shortest_path_tree {
         NodeID invalid_node { -666666 };
         EXPECT_NEAR(tree.getCostOfNode(invalid_node), -1.0, 0.001);
         EXPECT_EQ(tree.getPathOfNode(invalid_node).empty(), true);
-        int zw = 233;
     }
 
     TEST_F(TestShortestPathTreeFixtrue, testTreeFromDst)

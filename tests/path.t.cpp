@@ -157,8 +157,6 @@ namespace test_path {
             new_path { std::deque<k_SPwLO::NodeID> { 0, 1, 11, 20 }, *map },
             solution_path { std::deque<k_SPwLO::NodeID> { 0, 10, 11, 20, 21, 30, 31, 38, 47, 56 }, *map };
         std::vector<Path> new_solution = std::vector<Path> { solution_path };
-        bool zw = new_path.lessThanPLO(prev_path, new_solution);
-        int zw1 = 233;
     }
 }
 }
