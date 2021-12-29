@@ -41,6 +41,8 @@ struct Path {
     void emplaceBack(NodeID node_id, const Map& map);
     // 尝试将编号为node id的点加入路径末尾生成一条新的路径。
     std::optional<Path> emplaceBackToGenerateNewPath(NodeID node_id, const Map& map) const;
+    // 与另一条路径拼接，要求这条路径的终点与another的起点相同否则抛出异常。
+    void append(const Path& another, const Map& map);
     // 设置这条路径的heuristic cost，不得小于自身的cost。
     void setHeuristicCost(double _heuristic_cost);
     // 计算与另一条曲线的相似度Sim(this, another)。

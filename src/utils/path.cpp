@@ -97,6 +97,26 @@ std::optional<Path> Path::emplaceBackToGenerateNewPath(NodeID node_id, const Map
     return std::make_optional(new_path);
 }
 
+void Path::append(const Path& another, const Map& map)
+{
+    if (another.empty()) {
+        return;
+    }
+    if (!this->empty()) {
+        if (*this->nodes.rbegin() != *another.nodes.begin()) {
+            LOG(logging::error) << "The last node of first path " << map.getInfoOfNode(*this->nodes.rbegin())
+                                << " must be as same as the first node of second path "
+                                << map.getInfoOfNode(*another.nodes.begin()) << "!!!";
+            throw std::invalid_argument("Nodes must be the same!!!");
+        }
+        for (size_t i = 0; i < another.nodes.size() - 1; i++) {
+            this->emplaceBack(another.nodes.at(i + 1), map);
+        }
+    } else {
+        *this = Path(another);
+    }
+}
+
 void Path::setHeuristicCost(double _heuristic_cost)
 {
     if (_heuristic_cost > this->cost) {
