@@ -61,10 +61,10 @@ bool MultiPassSolver::tryToAddAlternativePath(NodeID src_id, NodeID dst_id, doub
                 continue;
             }
             // Line#18: remove from Q all p_c < P_LO p_c'.
-            auto prev_all_paths = this->queue.getAllPaths();
-            for (const auto& prev_path : prev_all_paths) {
-                if (new_path.lessThanPLO(prev_path, solution) == true) {
-                    this->queue.removePath(prev_path);
+            auto prev_paths = this->queue.getAllElementsSotred();
+            for (const auto& prev_path : prev_paths) {
+                if (new_path.end() == prev_path.end() && new_path.lessThanPLO(prev_path, solution)) {
+                    this->queue.remove(prev_path);
                 }
             }
             // 将路径cost加上到终点的heuristic distance以加快搜索。
