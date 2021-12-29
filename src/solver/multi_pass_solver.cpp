@@ -46,18 +46,18 @@ bool MultiPassSolver::tryToAddAlternativePath(NodeID src_id, NodeID dst_id, doub
             if (p_c.has_value() == false) {
                 continue;
             }
-            // Line#12: expand path p_c.
             Path new_path = p_c.value();
+            // 如果这条路径之前已经因为Lemma 1而被剪枝显然此时也不合法。
+            if (this->paths_pruned_by_lemma1.count(new_path) == 1) {
+                continue;
+            }
             // Line#14: pruned by Lemma 1.
             if (checkLemma1(new_path, solution, theta) == false) {
-                this->visited_paths.insert(new_path);
+                this->paths_pruned_by_lemma1.insert(new_path);
                 continue;
             }
             // Line#16: pruned by Lemma 2.
             if (checkLemma2(new_path, solution) == false) {
-                continue;
-            }
-            if (this->visited_paths.count(new_path) == 1) {
                 continue;
             }
             // Line#18: remove from Q all p_c < P_LO p_c'.
