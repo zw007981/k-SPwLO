@@ -3,8 +3,8 @@ import networkx as nx
 import random
 import sys
 from matplotlib import pyplot as plt
-from utils.constants import SIZE_X, SIZE_Y, DISRUPTION_RATIO
-from utils.logger import logger
+from util.constants import SIZE_X, SIZE_Y, DISRUPTION_RATIO
+from util.logger import logger
 
 
 class MapGenerator:
