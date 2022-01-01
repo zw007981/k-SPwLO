@@ -36,7 +36,7 @@ target_link_libraries(run_solver ${Boost_LIBRARIES})
 enable_testing()
 include(GoogleTest)
 find_package(GTest REQUIRED)
-file(GLOB TEST_SRC CONFIGURE_DEPENDS "tests/*.t.cpp")
+file(GLOB TEST_SRC CONFIGURE_DEPENDS "test/*.t.cpp")
 add_executable(test_solver ${SOLVER_SRC} ${TEST_SRC})
 target_link_libraries(test_solver ${Boost_LIBRARIES} gmock gtest)
 gtest_discover_tests(test_solver XML_OUTPUT_DIR
