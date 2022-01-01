@@ -7,7 +7,7 @@ Solver::Solver(const std::string& config_file_path)
     // 进行日志打印相关设置。
     LogSetting log_setting("../log", "k_SPwLO", 4096);
     logging::LoggingSetup(log_setting);
-    // 加载配置文件。
+    // 读取配置文件。
     nlohmann::json config_file = nlohmann::json::parse(std::ifstream(config_file_path));
     LOG(logging::info) << "存储于" << config_file_path << "的配置文件读取完成。";
     // 初始化地图和求解器。
