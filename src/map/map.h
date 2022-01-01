@@ -36,6 +36,12 @@ private:
 public:
     // 地图的拓扑结构。
     Graph graph;
+    // 在graph的基础上删除了若干点和若干边的地图。
+    FilteredGraph filtered_graph;
+    // 被删除的点。
+    boost::unordered_set<NodeDscrptr> nodes_removed;
+    // 被删除的边。
+    boost::unordered_set<EdgeDscrptr> edges_removed;
 
 private:
     // 从节点ID到节点坐标的映射。

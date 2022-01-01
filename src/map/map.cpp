@@ -3,13 +3,14 @@
 using k_SPwLO::Map;
 
 Map::Map(const std::string& map_file_path)
+    : filtered_graph(graph, nodes_removed, edges_removed)
 {
     vertex_finder = VertexFinder(0.001);
     std::vector<Edge> edges_to_add;
     std::vector<double> weights_of_edges;
     loadMapInfoFromFile(map_file_path, edges_to_add, weights_of_edges);
     graph = Graph(edges_to_add.begin(), edges_to_add.end(), weights_of_edges.begin(), node_id_to_pos.size());
-    LOG(logging::info) << "存储于" << map_file_path << "中的地图信息读取完成。";
+    LOG(logging::info) << "存储于" << map_file_path << "的地图信息加载完成。";
 }
 
 k_SPwLO::Position Map::getNodePosFromID(NodeID node_id) const
