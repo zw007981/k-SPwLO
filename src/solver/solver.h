@@ -10,6 +10,7 @@
 #include "SVP_plus_solver.h"
 #include "base_solver.h"
 #include "multi_pass_solver.h"
+#include "one_pass_plus_solver.h"
 
 namespace k_SPwLO {
 class Solver {

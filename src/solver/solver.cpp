@@ -16,6 +16,8 @@ Solver::Solver(const std::string& config_file_path)
         this->solver = std::shared_ptr<BaseSolver>(new MultiPassSolver { *map });
     } else if (config_file.at("Solver") == "SVPPlus") {
         this->solver = std::shared_ptr<BaseSolver>(new SVPPlusSolver { *map });
+    } else if (config_file.at("Solver") == "OnePassPlus") {
+        this->solver = std::shared_ptr<BaseSolver>(new OnePassPlusSolver { *map });
     } else {
         this->solver = std::shared_ptr<BaseSolver>(new MultiPassSolver { *map });
     }
