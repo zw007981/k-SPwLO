@@ -1,6 +1,6 @@
 #include <gmock/gmock.h>
 
-#include "../src/utils/edge_with_prio.h"
+#include "../src/util/edge_with_prio.h"
 
 namespace testing {
 namespace test_edge_with_prio {

@@ -3,8 +3,8 @@
 #include <stdexcept>
 
 #include "../map/map.h"
-#include "../utils/logger/Logging.h"
-#include "../utils/path.h"
+#include "../util/logger/Logging.h"
+#include "../util/path.h"
 
 namespace k_SPwLO {
 // 求解器的种类。

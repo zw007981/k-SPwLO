@@ -3,7 +3,7 @@
 #include <memory>
 
 #include "../src/container/min_priority_queue.hpp"
-#include "../src/utils/path.h"
+#include "../src/util/path.h"
 
 namespace testing {
 namespace test_min_priority_queue_for_path {

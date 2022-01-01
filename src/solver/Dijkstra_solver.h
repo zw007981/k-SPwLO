@@ -5,7 +5,7 @@
 #include <boost/graph/dijkstra_shortest_paths.hpp>
 
 #include "../map/map.h"
-#include "../utils/path.h"
+#include "../util/path.h"
 
 namespace k_SPwLO {
 // Dijkstra路径规划算法求解器。

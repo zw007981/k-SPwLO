@@ -4,9 +4,9 @@
 #include <string>
 
 #include "../map/map.h"
-#include "../utils/json.hpp"
-#include "../utils/logger/LogSetting.h"
-#include "../utils/logger/Logging.h"
+#include "../util/json.hpp"
+#include "../util/logger/LogSetting.h"
+#include "../util/logger/Logging.h"
 #include "SVP_plus_solver.h"
 #include "base_solver.h"
 #include "multi_pass_solver.h"

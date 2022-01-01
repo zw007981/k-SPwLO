@@ -4,8 +4,8 @@
 
 #include "../container/min_priority_queue.hpp"
 #include "../container/shortest_path_tree.h"
-#include "../utils/logger/Logging.h"
-#include "../utils/node_with_cost.h"
+#include "../util/logger/Logging.h"
+#include "../util/node_with_cost.h"
 #include "Dijkstra_solver.h"
 #include "base_solver.h"
 

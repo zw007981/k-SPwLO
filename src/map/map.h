@@ -5,9 +5,9 @@
 #include <string>
 #include <vector>
 
-#include "../utils/logger/Logging.h"
-#include "../utils/position.h"
-#include "../utils/string_split.h"
+#include "../util/logger/Logging.h"
+#include "../util/position.h"
+#include "../util/string_split.h"
 #include "map_attr.h"
 #include "vertex_finder/vertex_finder.h"
 

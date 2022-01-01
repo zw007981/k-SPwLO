@@ -1,7 +1,7 @@
 #include <gmock/gmock.h>
 
 #include "../src/container/min_priority_queue.hpp"
-#include "../src/utils/node_with_cost.h"
+#include "../src/util/node_with_cost.h"
 
 namespace testing {
 namespace test_min_priority_queue_for_node {

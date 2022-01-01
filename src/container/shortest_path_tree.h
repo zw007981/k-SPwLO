@@ -7,7 +7,7 @@
 
 #include "../map/map.h"
 #include "../solver/Dijkstra_solver.h"
-#include "../utils/path.h"
+#include "../util/path.h"
 
 namespace k_SPwLO {
 // Shortest path tree数据结构，有两种类型T_{s->n}, T_{n->t}。

@@ -26,9 +26,9 @@ file(
   "src/map/vertex_finder/*.cpp"
   "src/map/*.cpp"
   "src/solver/*.cpp"
-  "src/utils/logger/*.cpp"
-  "src/utils/*.cpp"
-  "src/utils/*.hpp")
+  "src/util/logger/*.cpp"
+  "src/util/*.cpp"
+  "src/util/*.hpp")
 add_executable(run_solver src/main.cpp ${SOLVER_SRC})
 target_link_libraries(run_solver ${Boost_LIBRARIES})
 
@@ -50,8 +50,8 @@ file(
   "src/container/*.h"
   "src/container/*.hpp"
   "src/map/vertex_finder/*.h"
-  "src/utils/logger/*.h"
-  "src/utils/*.h"
-  "src/utils/*.hpp")
+  "src/util/logger/*.h"
+  "src/util/*.h"
+  "src/util/*.hpp")
 target_precompile_headers(run_solver PRIVATE ${HEADER_TO_PRECOMPILE})
 target_precompile_headers(test_solver PRIVATE ${HEADER_TO_PRECOMPILE})

@@ -1,6 +1,6 @@
 #include <gmock/gmock.h>
 
-#include "../src/utils/path.h"
+#include "../src/util/path.h"
 
 namespace testing {
 namespace test_path {
