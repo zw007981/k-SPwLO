@@ -1,6 +1,6 @@
 {
-    "?Solver": "使用的求解器类型，目前支持MultiPass, SVPPlus, OnePassPlus和ESX。",
-    "Solver": "SVPPlus",
+    "?Solver": "使用的求解器类型，目前支持: MultiPass, SVPPlus, OnePassPlus, ESX.",
+    "Solver": "MultiPass",
     "?SrcID": "起点ID。",
     "SrcID": 0,
     "?DstID": "终点ID。",
