@@ -9,7 +9,7 @@ Solver::Solver(const std::string& config_file_path)
     logging::LoggingSetup(log_setting);
     // 加载配置文件。
     nlohmann::json config_file = nlohmann::json::parse(std::ifstream(config_file_path));
-    LOG(logging::info) << "存储于" << config_file_path << "的配置文件已成功加载。";
+    LOG(logging::info) << "存储于" << config_file_path << "的配置文件读取完成。";
     // 初始化地图和求解器。
     this->map = std::make_shared<Map>(config_file.at("MapFilePath"));
     if (config_file.at("Solver") == "MultiPass") {
