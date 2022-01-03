@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../map/map_attr.h"
+#include "../map/map_component.h"
 #include "constants.h"
 
 namespace k_SPwLO {

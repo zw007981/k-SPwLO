@@ -8,7 +8,7 @@
 #include "../util/logger/Logging.h"
 #include "../util/position.h"
 #include "../util/string_split.h"
-#include "map_attr.h"
+#include "map_component.h"
 #include "vertex_finder/vertex_finder.h"
 
 namespace k_SPwLO {

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../../util/position.h"
-#include "../map_attr.h"
+#include "../map_component.h"
 #include "range_tree.h"
 
 namespace k_SPwLO {
