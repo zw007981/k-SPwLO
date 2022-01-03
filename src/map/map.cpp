@@ -3,7 +3,6 @@
 using k_SPwLO::Map;
 
 Map::Map(const std::string& map_file_path)
-    : filtered_graph(graph, nodes_removed, edges_removed)
 {
     vertex_finder = VertexFinder(0.001);
     std::vector<Edge> edges_to_add;
