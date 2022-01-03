@@ -1,5 +1,7 @@
 #pragma once
 
+#include <memory>
+
 #include "../map/map_component.h"
 #include "constants.h"
 
@@ -23,10 +25,22 @@ struct NodeWithCost {
     }
     bool operator<(const NodeWithCost& another) const
     {
-        if (fabs(cost - another.cost) > DOUBLE_EPS) {
+        if (node_id == another.node_id) {
+            return false;
+        } else if (fabs(cost - another.cost) > DOUBLE_EPS) {
             return cost < another.cost;
         } else {
             return node_id < another.node_id;
+        }
+    }
+    bool operator()(const NodeWithCost& another) const
+    {
+        if (this->node_id == another.node_id) {
+            return false;
+        } else if (fabs(this->cost - another.cost) > DOUBLE_EPS) {
+            return this->cost > another.cost;
+        } else {
+            return node_id > another.node_id;
         }
     }
     // 节点ID。
@@ -34,4 +48,6 @@ struct NodeWithCost {
     // 经过此节点的single-via path的权重。
     double cost { -1.0 };
 };
+
+using NodeWithCostPtr = std::shared_ptr<NodeWithCost>;
 }
