@@ -8,6 +8,8 @@
 #include <stdexcept>
 #include <string>
 
+#include <boost/functional/hash.hpp>
+
 #include "../map/map.h"
 #include "constants.h"
 #include "logger/Logging.h"
@@ -22,6 +24,7 @@ struct Path {
         , edge_to_weight(another.edge_to_weight)
         , cost(another.cost)
         , heuristic_cost(another.heuristic_cost)
+        , seed(another.seed)
     {
     }
     // 得到路径中点的数量。
@@ -91,6 +94,8 @@ struct Path {
             return this->nodes < another.nodes;
         }
     }
+    // 得到这条路径的索引。
+    size_t getKey() const { return this->seed; }
 
     // 此路径中包含的路径点。
     std::deque<NodeID> nodes;
@@ -100,5 +105,7 @@ struct Path {
     double cost { 0.0 };
     // 预估机器人经过此路径最终到达终点的代价，不特殊设置的情况下与cost相同。
     double heuristic_cost { 0.0 };
+    // 这条路径的哈希值，可以作为索引。
+    size_t seed { 0 };
 };
 }

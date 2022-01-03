@@ -6,6 +6,7 @@ Path::Path(const std::deque<NodeID>& _nodes, const Map& map)
 {
     for (size_t i = 0; i < _nodes.size(); i++) {
         nodes.emplace_back(_nodes.at(i));
+        boost::hash_combine(seed, _nodes.at(i));
         if (i < _nodes.size() - 1) {
             auto [ed, is_exist] = boost::edge(_nodes.at(i), _nodes.at(i + 1), map.graph);
             if (!is_exist) {
@@ -62,6 +63,7 @@ bool Path::containsNode(NodeID node) const
 
 void Path::emplaceBack(NodeID node_id, const Map& map)
 {
+    boost::hash_combine(this->seed, node_id);
     if (this->size() == 0) {
         this->nodes.emplace_back(node_id);
         this->edge_to_weight.clear();
