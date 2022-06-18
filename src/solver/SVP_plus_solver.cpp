@@ -17,7 +17,7 @@ std::vector<k_SPwLO::Path> SVPPlusSolver::findKShortestPaths(NodeID src_id, Node
         return solution;
     }
     solution.emplace_back(shortest_path);
-    this->queue.clear();
+    this->queue = createEmptyMinDHeap<NodeWithCost>();
     // 从路径规划起点开始扩展的ShortestPathTree。
     auto tree_from_src = std::make_shared<ShortestPathTree>(src_id, true, this->map);
     // 向路径规划终点扩展的ShortestPathTree。
@@ -26,7 +26,7 @@ std::vector<k_SPwLO::Path> SVPPlusSolver::findKShortestPaths(NodeID src_id, Node
     this->updateQueue(*tree_from_src, *tree_to_dst);
     // Line#7: while P_LO contains less than k paths and Q not empty do.
     while (solution.size() < k && !this->queue.empty()) {
-        NodeID n = this->queue.pop().node_id;
+        NodeID n = this->queue.popAndReturn().node_id_;
         // Line#9: p_n <-- RetriveSingleViaPath(T_sn, T_nt, n).
         Path path_n = tree_from_src->getPathOfNode(n);
         path_n.append(tree_to_dst->getPathOfNode(n), this->map);

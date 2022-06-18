@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../container/min_priority_queue.hpp"
+#include "../container/heap.hpp"
 #include "Dijkstra_solver.h"
 #include "base_solver.h"
 
@@ -32,7 +32,7 @@ private:
     // 用于规划路径的地图。
     const Map& map;
     // 用于存储路径的min-priority queue。
-    MinPriorityQueue<Path> queue;
+    DAryHeap<Path> queue;
     // 因为违法Lemma 1而被剪枝的路径。
     std::set<Path> paths_pruned_by_lemma1;
 };

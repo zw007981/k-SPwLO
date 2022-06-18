@@ -2,7 +2,7 @@
 
 #include <memory>
 
-#include "../container/min_priority_queue.hpp"
+#include "../container/heap.hpp"
 #include "../container/shortest_path_tree.h"
 #include "../util/logger/Logging.h"
 #include "../util/node_with_cost.h"
@@ -29,6 +29,6 @@ private:
     // 用于规划路径的地图。
     const Map& map;
     // 用于存储节点的min-priority queue。
-    MinPriorityQueue<NodeWithCost> queue;
+    DAryHeap<NodeWithCost> queue;
 };
 }
