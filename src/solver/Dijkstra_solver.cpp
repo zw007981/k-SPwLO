@@ -6,7 +6,7 @@ k_SPwLO::Path DijkstraSolver::findPath(NodeID src_id, NodeID dst_id, const Map& 
 {
     if (src_id < 0 || src_id >= boost::num_vertices(map.graph) || dst_id < 0
         || dst_id >= boost::num_vertices(map.graph)) {
-        LOG(logging::error) << "Src node " << map.getInfoOfNode(src_id) << " and dst node "
+        LOG(ERROR) << "Src node " << map.getInfoOfNode(src_id) << " and dst node "
                             << map.getInfoOfNode(dst_id) << " must be valid!!!";
         throw std::invalid_argument("Src node and dst node must be valid!!!");
     }

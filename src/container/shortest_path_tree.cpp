@@ -5,7 +5,7 @@ using k_SPwLO::ShortestPathTree;
 void ShortestPathTree::buildShortestPathTree()
 {
     if (root < 0 || root >= boost::num_vertices(map.graph)) {
-        LOG(logging::error) << "Root " << root << " must be valid!!!";
+        LOG(ERROR) << "Root " << root << " must be valid!!!";
         throw std::invalid_argument("Root must be valid!!!");
     }
     for (auto [v_i, v_end] = boost::vertices(map.graph); v_i != v_end; ++v_i) {

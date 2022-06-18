@@ -9,14 +9,14 @@ Path::Path(const std::deque<NodeID>& _nodes, const Map& map)
         if (i < _nodes.size() - 1) {
             auto [ed, is_exist] = boost::edge(_nodes.at(i), _nodes.at(i + 1), map.graph);
             if (!is_exist) {
-                LOG(logging::error) << "Edge " << map.getInfoOfNode(_nodes.at(i)) << "-->"
-                                    << map.getInfoOfNode(_nodes.at(i + 1)) << " doesn't exist!!!";
+                LOG(ERROR) << "Edge " << map.getInfoOfNode(_nodes.at(i)) << "-->"
+                           << map.getInfoOfNode(_nodes.at(i + 1)) << " doesn't exist!!!";
                 throw std::invalid_argument("Edge doesn't exist!!!");
             } else {
                 Edge edge = std::make_pair(_nodes.at(i), _nodes.at(i + 1));
                 if (edge_to_wgt_.count(edge) == 1) {
-                    LOG(logging::error) << "Path must be loopless, but there is a duplicate edge" << map.getInfoOfNode(edge.first)
-                                        << "-->" << map.getInfoOfNode(edge.second) << "!!!";
+                    LOG(ERROR) << "Path must be loopless, but there is a duplicate edge" << map.getInfoOfNode(edge.first)
+                               << "-->" << map.getInfoOfNode(edge.second) << "!!!";
                     throw std::invalid_argument("Duplicate edge found!!!");
                 } else {
                     double weight_of_edge = boost::get(boost::edge_weight_t(), map.graph, ed);
@@ -68,14 +68,14 @@ void Path::emplaceBack(NodeID node_id, const Map& map)
         cost_ = 0.0;
         heuristic_cost_ = 0.0;
     } else if (this->containsNode(node_id) == true) {
-        LOG(logging::trace) << "Path is supposed to be loopless, but try to add a node " << map.getInfoOfNode(node_id)
-                            << " to path( " << this->getInfoOfPath(map) << ")!!!";
+        LOG(ERROR) << "Path is supposed to be loopless, but try to add a node " << map.getInfoOfNode(node_id)
+                   << " to path( " << this->getInfoOfPath(map) << ")!!!";
         throw std::invalid_argument("Path is supposed to be loopless!!!");
     } else {
         auto [ed, is_exist] = boost::edge(nodes_.back(), node_id, map.graph);
         if (!is_exist) {
-            LOG(logging::error) << "Edge " << map.getInfoOfNode(nodes_.back()) << "-->"
-                                << map.getInfoOfNode(node_id) << " doesn't exist!!!";
+            LOG(ERROR) << "Edge " << map.getInfoOfNode(nodes_.back()) << "-->"
+                       << map.getInfoOfNode(node_id) << " doesn't exist!!!";
             throw std::invalid_argument("Edge doesn't exist!!!");
         }
         double weight_of_edge = boost::get(boost::edge_weight_t(), map.graph, ed);
@@ -104,7 +104,7 @@ void Path::append(const Path& another, const Map& map)
     }
     if (!this->empty()) {
         if (*this->nodes_.rbegin() != *another.nodes_.begin()) {
-            LOG(logging::error) << "The last node of first path " << map.getInfoOfNode(*this->nodes_.rbegin())
+            LOG(ERROR) << "The last node of first path " << map.getInfoOfNode(*this->nodes_.rbegin())
                                 << " must be as same as the first node of second path "
                                 << map.getInfoOfNode(*another.nodes_.begin()) << "!!!";
             throw std::invalid_argument("Nodes must be the same!!!");
@@ -127,7 +127,7 @@ void Path::setHeuristicCost(double _heuristic_cost)
 double Path::getSimilarity(const Path& another) const
 {
     if (another.getCost() < 0.001) {
-        LOG(logging::warning) << "The cost of a path must be positive, but now it's "
+        LOG(WARNING) << "The cost of a path must be positive, but now it's "
                               << another.getCost() << "!";
         return -1.0;
     } else {

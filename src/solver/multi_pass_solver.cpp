@@ -9,8 +9,8 @@ std::vector<k_SPwLO::Path> MultiPassSolver::findKShortestPaths(NodeID src_id, No
     std::vector<Path> solution;
     Path shortest_path = DijkstraSolver::findPath(src_id, dst_id, this->map);
     if (shortest_path.empty()) {
-        LOG(logging::warning) << "Can not find path from " << this->map.getInfoOfNode(src_id)
-                              << " to " << this->map.getInfoOfNode(dst_id) << "!";
+        LOG(WARNING) << "Can not find path from " << this->map.getInfoOfNode(src_id)
+                     << " to " << this->map.getInfoOfNode(dst_id) << "!";
         return solution;
     } else if (k == 1) {
         solution.emplace_back(shortest_path);

@@ -12,7 +12,7 @@
 
 #include "../map/map.h"
 #include "constants.h"
-#include "logger/Logging.h"
+#include "logger/easylogging++.h"
 
 namespace k_SPwLO {
 // 机器人路径数据结构，注意默认所有路径均为loopless。

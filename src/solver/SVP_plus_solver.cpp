@@ -9,7 +9,7 @@ std::vector<k_SPwLO::Path> SVPPlusSolver::findKShortestPaths(NodeID src_id, Node
     std::vector<Path> solution;
     Path shortest_path = DijkstraSolver::findPath(src_id, dst_id, this->map);
     if (shortest_path.empty()) {
-        LOG(logging::warning) << "Can not find path from " << this->map.getInfoOfNode(src_id)
+        LOG(WARNING) << "Can not find path from " << this->map.getInfoOfNode(src_id)
                               << " to " << this->map.getInfoOfNode(dst_id) << "!";
         return solution;
     } else if (k == 1) {

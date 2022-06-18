@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-#include "../util/logger/Logging.h"
+#include "../util/logger/easylogging++.h"
 #include "../util/position.h"
 #include "../util/string_split.h"
 #include "map_component.h"

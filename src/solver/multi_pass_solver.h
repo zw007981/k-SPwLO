@@ -12,7 +12,7 @@ public:
         , use_heuristic_cost(_use_heuristic_cost)
     {
         this->type = SolverType::MULTI_PASS;
-        LOG(logging::info) << "基于MultiPass算法的求解器初始化完成。";
+        LOG(INFO) << "基于MultiPass算法的求解器初始化完成。";
     }
     // 基于MultiPass算法寻找至多k条起始于src id，终止于dst id且互相之间相似度小于theta的路径。
     std::vector<Path> findKShortestPaths(NodeID src_id, NodeID dst_id, int k, double theta) override;

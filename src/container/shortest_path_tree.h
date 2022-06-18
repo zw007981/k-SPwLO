@@ -19,10 +19,10 @@ public:
         , from_src(_from_src)
         , map(_map)
     {
-        LOG(logging::trace) << "开始构建ShortestPathTree。";
+        LOG(INFO) << "开始构建ShortestPathTree。";
         buildShortestPathTree();
         // 在大地图中构建过程可能较为耗时，添加日志记录消耗的时间方便后续排查问题。
-        LOG(logging::trace) << "ShortestPathTree构建完成。";
+        LOG(INFO) << "ShortestPathTree构建完成。";
     }
     // 得到node对应的路径的cost，如那条路径不存在则返回-1。
     double getCostOfNode(NodeID node_id) const;

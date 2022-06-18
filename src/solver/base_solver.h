@@ -3,7 +3,7 @@
 #include <stdexcept>
 
 #include "../map/map.h"
-#include "../util/logger/Logging.h"
+#include "../util/logger/easylogging++.h"
 #include "../util/path.h"
 
 namespace k_SPwLO {

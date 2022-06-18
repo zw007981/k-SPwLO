@@ -5,8 +5,7 @@
 
 #include "../map/map.h"
 #include "../util/json.hpp"
-#include "../util/logger/LogSetting.h"
-#include "../util/logger/Logging.h"
+#include "../util/logger/easylogging++.h"
 #include "SVP_plus_solver.h"
 #include "base_solver.h"
 #include "multi_pass_solver.h"

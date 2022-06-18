@@ -4,12 +4,9 @@ using k_SPwLO::Solver;
 
 Solver::Solver(const std::string& config_file_path)
 {
-    // 进行日志打印相关设置。
-    LogSetting log_setting("../log", "k_SPwLO", 4096);
-    logging::LoggingSetup(log_setting);
     // 读取配置文件。
     nlohmann::json config_file = nlohmann::json::parse(std::ifstream(config_file_path));
-    LOG(logging::info) << "存储于" << config_file_path << "的配置文件读取完成。";
+    LOG(INFO) << "存储于" << config_file_path << "的配置文件读取完成。";
     // 初始化地图和求解器。
     this->map = std::make_shared<Map>(config_file.at("MapFilePath"));
     if (config_file.at("Solver") == "MultiPass") {
@@ -31,8 +28,8 @@ Solver::Solver(const std::string& config_file_path)
 void Solver::runSolver()
 {
     auto solution = solver->findKShortestPaths(src_id, dst_id, k, theta);
-    LOG(logging::info) << "路径规划结果：";
+    LOG(INFO) << "路径规划结果：";
     for (const auto& path : solution) {
-        LOG(logging::info) << path.getInfoOfPath(*map);
+        LOG(INFO) << path.getInfoOfPath(*map);
     }
 }

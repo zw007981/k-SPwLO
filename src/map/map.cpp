@@ -9,7 +9,7 @@ Map::Map(const std::string& map_file_path)
     std::vector<double> weights_of_edges;
     loadMapInfoFromFile(map_file_path, edges_to_add, weights_of_edges);
     graph = Graph(edges_to_add.begin(), edges_to_add.end(), weights_of_edges.begin(), node_id_to_pos.size());
-    LOG(logging::info) << "存储于" << map_file_path << "的地图信息加载完成。";
+    LOG(INFO) << "存储于" << map_file_path << "的地图信息加载完成。";
 }
 
 k_SPwLO::Position Map::getNodePosFromID(NodeID node_id) const
@@ -58,7 +58,7 @@ void Map::loadMapInfoFromFile(const std::string& map_file_path, std::vector<k_SP
 {
     std::ifstream map_file(map_file_path);
     if (!map_file.good()) {
-        LOG(logging::error) << "Unable to open map file " << map_file_path << "!!!";
+        LOG(ERROR) << "Unable to open map file " << map_file_path << "!!!";
         throw std::invalid_argument("Unable to open map file!!! ");
     }
     std::vector<std::string> buffer;
@@ -73,7 +73,7 @@ void Map::loadMapInfoFromFile(const std::string& map_file_path, std::vector<k_SP
     for (const auto& line : buffer) {
         auto src_node_split = StringSplit::split(StringSplit::split(line, ":")[0], ",");
         if (src_node_split.size() < 2) {
-            LOG(logging::error) << "Source node in " << line << " is invalid!!!";
+            LOG(ERROR) << "Source node in " << line << " is invalid!!!";
             throw std::runtime_error("Source node invalid!!!");
         }
         NodeID node_id = node_id_to_pos.size();
@@ -83,7 +83,7 @@ void Map::loadMapInfoFromFile(const std::string& map_file_path, std::vector<k_SP
     }
     vertex_finder.buildRangeTree();
     if (vertex_finder.size() != node_id_to_pos.size()) {
-        LOG(logging::error) << " Number of nodes in vertex_finder is " << vertex_finder.size()
+        LOG(ERROR) << " Number of nodes in vertex_finder is " << vertex_finder.size()
                             << ", while map stores " << node_id_to_pos.size() << " nodes!!!";
         throw std::runtime_error("Inequality between number of nodes in vertex_finder and map!!!");
     }
@@ -97,13 +97,13 @@ void Map::loadMapInfoFromFile(const std::string& map_file_path, std::vector<k_SP
         for (const auto& dst_node_in_string : dst_nodes_split) {
             auto dst_nodes_split = StringSplit::split(dst_node_in_string, ",");
             if (dst_nodes_split.size() != 2) {
-                LOG(logging::error) << "Destination node in " << line << " is invalid!!!";
+                LOG(ERROR) << "Destination node in " << line << " is invalid!!!";
                 throw std::runtime_error("Destination node invalid!!!");
             }
             Position dst_node_pose { std::stod(dst_nodes_split[0]), std::stod(dst_nodes_split[1]) };
             NodeID dst_node_id = vertex_finder.find(dst_node_pose);
             if (dst_node_id == -1) {
-                LOG(logging::error) << "Unable to find dst node " << dst_node_pose.toString() << " from " << line << "!!!";
+                LOG(ERROR) << "Unable to find dst node " << dst_node_pose.toString() << " from " << line << "!!!";
                 throw std::runtime_error("Unable to find dst node!!!");
             }
             edges_to_add.emplace_back(Edge(src_node_id, dst_node_id));
