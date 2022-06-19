@@ -14,7 +14,7 @@ public:
     explicit SVPPlusSolver(const MapInterface& _map)
         : map(_map)
     {
-        this->type = SolverType::SVP_PLUS;
+        this->typ_ = SolverType::SVP_PLUS;
         LOG(INFO) << "基于SVPPlus算法的求解器初始化完成。";
     }
     // 基于SVP_Plus算法寻找至多k条起始于src id，终止于dst id且互相之间相似度小于theta的路径。

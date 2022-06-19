@@ -12,8 +12,8 @@ public:
         : map(_map)
         , use_heuristic_cost(_use_heuristic_cost)
     {
-        this->type = SolverType::ONE_PASS;
-        LOG(INFO) << "基于OnePassPlus算法的求解器初始化完成。";
+        this->typ_ = SolverType::ONE_PASS;
+        LOG(INFO) << "基于OnePass算法的求解器初始化完成。";
     }
     // 基于OnePassPlus算法寻找至多k条起始于src id，终止于dst id且互相之间相似度小于theta的路径。
     std::vector<Path> findKShortestPaths(NodeID src_id, NodeID dst_id, int k, double theta) override;
