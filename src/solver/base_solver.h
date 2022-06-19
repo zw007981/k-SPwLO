@@ -19,7 +19,7 @@ enum class SolverType {
 // 基础求解器类。
 class BaseSolver {
 public:
-    BaseSolver() = default;
+    virtual ~BaseSolver() = default;
     // 寻找至多k条起始于src id，终止于dst id且互相之间相似度不大于theta的路径。
     virtual std::vector<Path> findKShortestPaths(NodeID src_node, NodeID tgt_node, int k, double theta) = 0;
     // 检测输入的合法性，如果不合法则抛出异常。
