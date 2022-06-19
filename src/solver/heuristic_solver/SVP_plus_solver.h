@@ -2,11 +2,11 @@
 
 #include <memory>
 
-#include "../container/heap.hpp"
-#include "../container/shortest_path_tree.h"
-#include "../util/node_with_cost.h"
-#include "a_star_solver.h"
-#include "base_solver.h"
+#include "../../container/heap.hpp"
+#include "../../container/shortest_path_tree.h"
+#include "../../util/node_with_cost.h"
+#include "../a_star_solver.h"
+#include "../base_solver.h"
 
 namespace k_SPwLO {
 class SVPPlusSolver : public BaseSolver {

@@ -10,12 +10,12 @@ Solver::Solver(const std::string& config_file_path)
     // 初始化地图和求解器。
     map = std::unique_ptr<MapInterface>(new Map());
     map->loadMapFromFile(config_file.at("MapFilePath"));
-    if (config_file.at("Solver") == "MultiPass") {
+    if (config_file.at("Solver") == "OnePass") {
+        this->solver = std::shared_ptr<BaseSolver>(new OnePassSolver { *map });
+    } else if (config_file.at("Solver") == "MultiPass") {
         this->solver = std::shared_ptr<BaseSolver>(new MultiPassSolver { *map });
     } else if (config_file.at("Solver") == "SVPPlus") {
         this->solver = std::shared_ptr<BaseSolver>(new SVPPlusSolver { *map });
-    } else if (config_file.at("Solver") == "OnePassPlus") {
-        this->solver = std::shared_ptr<BaseSolver>(new OnePassPlusSolver { *map });
     } else {
         this->solver = std::shared_ptr<BaseSolver>(new MultiPassSolver { *map });
     }

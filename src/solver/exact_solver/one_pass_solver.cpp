@@ -1,8 +1,8 @@
-#include "one_pass_plus_solver.h"
+#include "one_pass_solver.h"
 
-using k_SPwLO::OnePassPlusSolver;
+using k_SPwLO::OnePassSolver;
 
-std::vector<k_SPwLO::Path> OnePassPlusSolver::findKShortestPaths(NodeID src_id, NodeID dst_id, int k, double theta)
+std::vector<k_SPwLO::Path> OnePassSolver::findKShortestPaths(NodeID src_id, NodeID dst_id, int k, double theta)
 {
     checkInput(src_id, dst_id, k, theta, this->map);
     printInputInfo(src_id, dst_id, k, theta, this->map);
@@ -27,7 +27,7 @@ std::vector<k_SPwLO::Path> OnePassPlusSolver::findKShortestPaths(NodeID src_id, 
     return solution;
 }
 
-void OnePassPlusSolver::tryToAddAlternativePath(NodeID src_id, NodeID dst_id, double theta, std::vector<Path>& solution)
+void OnePassSolver::tryToAddAlternativePath(NodeID src_id, NodeID dst_id, double theta, std::vector<Path>& solution)
 {
     // Line#5: <n, p_n> <- Q.pop().
     Path current_path = this->queue.popAndReturn();
@@ -95,7 +95,7 @@ void OnePassPlusSolver::tryToAddAlternativePath(NodeID src_id, NodeID dst_id, do
     }
 }
 
-bool OnePassPlusSolver::checkLemma1(const Path& new_path, const std::vector<Path>& solution, double theta) const
+bool OnePassSolver::checkLemma1(const Path& new_path, const std::vector<Path>& solution, double theta) const
 {
     for (const auto& previous_path : solution) {
         if (new_path.getSimilarity(previous_path) >= theta) {
@@ -105,7 +105,7 @@ bool OnePassPlusSolver::checkLemma1(const Path& new_path, const std::vector<Path
     return true;
 }
 
-bool OnePassPlusSolver::checkLemma2(const Path& new_path, const std::vector<Path>& solution) const
+bool OnePassSolver::checkLemma2(const Path& new_path, const std::vector<Path>& solution) const
 {
     for (const auto& p_c : this->queue.getAll()) {
         if (new_path.back() == p_c.back()) {

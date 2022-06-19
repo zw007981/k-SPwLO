@@ -1,26 +1,25 @@
 #pragma once
 
-#include "../container/heap.hpp"
-#include "a_star_solver.h"
-#include "base_solver.h"
+#include "../../container/heap.hpp"
+#include "../a_star_solver.h"
+#include "../base_solver.h"
 
 namespace k_SPwLO {
-// 基于OnePassPlus算法的求解器。
-class OnePassPlusSolver : public BaseSolver {
+class MultiPassSolver : public BaseSolver {
 public:
-    explicit OnePassPlusSolver(const MapInterface& _map, bool _use_heuristic_cost = true)
+    explicit MultiPassSolver(const MapInterface& _map, bool _use_heuristic_cost = true)
         : map(_map)
         , use_heuristic_cost(_use_heuristic_cost)
     {
-        this->type = SolverType::ONE_PASS_PLUS;
-        LOG(INFO) << "基于OnePassPlus算法的求解器初始化完成。";
+        this->type = SolverType::MULTI_PASS;
+        LOG(INFO) << "基于MultiPass算法的求解器初始化完成。";
     }
-    // 基于OnePassPlus算法寻找至多k条起始于src id，终止于dst id且互相之间相似度小于theta的路径。
+    // 基于MultiPass算法寻找至多k条起始于src id，终止于dst id且互相之间相似度小于theta的路径。
     std::vector<Path> findKShortestPaths(NodeID src_id, NodeID dst_id, int k, double theta) override;
 
 private:
-    // 尝试找到一条与solution中路径的相似度小于theta的路径，如果能找到则将其加入solution中。
-    void tryToAddAlternativePath(NodeID src_id, NodeID dst_id, double theta, std::vector<Path>& solution);
+    // 尝试找到一条与solution中路径的相似度小于theta的路径，如果能找到则将其加入solution中并返回true，如果不能找到则返回false。
+    bool tryToAddAlternativePath(NodeID src_id, NodeID dst_id, double theta, std::vector<Path>& solution);
     // 检查new path是否符合Lemma1，即与已有solution的相似度必须小于theta。
     bool checkLemma1(const Path& new_path, const std::vector<Path>& solution, double theta) const;
     // 检查new path是否符合Lemma2，即存在p_c < new_path。

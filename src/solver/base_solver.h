@@ -10,9 +10,9 @@ namespace k_SPwLO {
 // 求解器的种类。
 enum class SolverType {
     UNDEFINED,
+    ONE_PASS,
     MULTI_PASS,
     SVP_PLUS,
-    ONE_PASS_PLUS,
     ESX
 };
 

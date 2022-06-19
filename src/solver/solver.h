@@ -6,10 +6,10 @@
 #include "../map/map.h"
 #include "../util/json.hpp"
 #include "../util/logger/easylogging++.h"
-#include "SVP_plus_solver.h"
 #include "base_solver.h"
-#include "multi_pass_solver.h"
-#include "one_pass_plus_solver.h"
+#include "exact_solver/multi_pass_solver.h"
+#include "exact_solver/one_pass_solver.h"
+#include "heuristic_solver/SVP_plus_solver.h"
 
 namespace k_SPwLO {
 class Solver {
