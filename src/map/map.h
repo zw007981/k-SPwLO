@@ -1,50 +1,65 @@
 #pragma once
 
-#include <map>
-#include <stdexcept>
-#include <string>
-#include <vector>
-
 #include "../util/logger/easylogging++.h"
-#include "../util/position.h"
-#include "../util/string_split.h"
-#include "map_component.h"
-#include "vertex_finder/vertex_finder.h"
+#include "map_interface.h"
+#include "node_finder/node_finder.hpp"
 
 namespace k_SPwLO {
-// 地图数据结构。
-class Map {
+// 地图类。
+class Map : public MapInterface {
 public:
-    // 从map_file_path读取地图文件以初始化地图。
-    explicit Map(const std::string& map_file_path);
-    // 根据节点的编号得到节点的坐标，如果此节点不存在会返回默认值。
-    Position getNodePosFromID(NodeID node_id) const;
-    // 得到起始于src_node_id终止于dst_node_id的边的weight，如这样的边不存在则返回-1.0。
-    double getWeightOfEdge(NodeID src_node_id, NodeID dst_node_id) const;
-    // 得到一条边edge的weight，如果这条边不存在则返回-1.0。
-    double getWeightOfEdge(const Edge& edge) const;
-    // 计算src id和dst id之间的曼哈顿距离，若其中有一个点不合法则返回-1。
-    double getManhattanDistance(NodeID src_id, NodeID dst_id) const;
-    // 将节点信息以std::string形式返回以方便后续打印。
-    std::string getInfoOfNode(NodeID node_id) const;
+    explicit Map()
+        : filtered_graph_(cpl_graph_, filtered_edges_, filtered_nodes_)
+        , node_finder_(0.001) {};
+    // 从文件filename中读取地图信息。
+    void loadMapFromFile(const std::string& filename) override;
+    // 返回图中共有多少个点。
+    size_t getNumNodes() const override { return boost::num_vertices(cpl_graph_); }
+    // 返回图中共有多少条边。
+    size_t getNumEdges() const override { return boost::num_edges(cpl_graph_); }
+    // 判断编号为node id的点是否存在。
+    bool isNodeExist(NodeID node_id) const override;
+    // 判断起始于src node终止于tgt node的边是否存在。
+    bool isEdgeExist(NodeID src_node, NodeID tgt_node) const override;
+    // 从地图中移除点node to remove。
+    bool removeNode(NodeID node_to_remove) override;
+    // 从地图中移除边src node -> tgt node。
+    bool removeEdge(NodeID src_node, NodeID tgt_node) override;
+    // 判断编号为node id的点是否已经被移除。
+    bool isNodeRemoved(NodeID node_id) const override;
+    // 判断边src node -> tgt node是否已经被移除。
+    bool isEdgeRemoved(NodeID src_node, NodeID tgt_node) const override;
+    // 在被删除后恢复点node to recover。
+    void recoverNode(NodeID node_to_recover) override;
+    // 在被删除后恢复边src node -> tgt node。
+    void recoverEdge(NodeID src_node, NodeID tgt_node) override;
+    // 返回起始于src node的所有边的终点。
+    std::vector<NodeID> getOutNodes(NodeID src_node) const override;
+    // 返回终止于tgt node的所有边的起点。
+    std::vector<NodeID> getInNodes(NodeID tgt_node) const override;
+    // 返回边src node -> tgt node的cost，边不存在则返回-1.0。
+    double getEdgeCost(NodeID src_node, NodeID tgt_node) const override;
+    // 估计从src node到tgt node的启发式cost。
+    double estHeuristicCost(NodeID src_node, NodeID tgt_node) const override;
+    // 以string形式返回编号为node id的节点的信息。
+    std::string getNodeInfo(NodeID node_id) const override;
 
-private:
-    // 从本地文件加载地图信息，将边的信息存储于edges_to_add中，将边的权重存储于weights_of_edges中。
-    void loadMapInfoFromFile(const std::string& map_file_path, std::vector<Edge>& edges_to_add,
-        std::vector<double>& weights_of_edges);
+protected:
+    // 向地图中添加点。
+    void addNode(double x, double y);
+    // 向地图中添加边。
+    void addEdge(NodeID src_node, NodeID tgt_node, double cost);
 
-public:
-    // 地图的拓扑结构。
-    Graph graph;
-    // 被删除的点。
-    boost::unordered_set<NodeDscrptr> nodes_removed;
-    // 被删除的边。
-    boost::unordered_set<EdgeDscrptr> edges_removed;
-
-private:
-    // 从节点ID到节点坐标的映射。
-    std::map<NodeID, Position> node_id_to_pos;
-    // 节点搜寻器，用于根据节点的位置搜索得到节点的编号。
-    VertexFinder vertex_finder;
+protected:
+    // 完整地图。
+    TopoGraph cpl_graph_;
+    // 移除了部分点和边的地图，主要用于路径规划。
+    FilteredGraph filtered_graph_;
+    // 移除的点。
+    boost::unordered_set<NodeInfo> filtered_nodes_;
+    // 移除的边。
+    boost::unordered_set<EdgeInfo> filtered_edges_;
+    // 用于寻找图中节点ID的NodeFinder。
+    custom_finder::NodeFinder<Node> node_finder_;
 };
 }

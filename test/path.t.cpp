@@ -23,13 +23,13 @@ namespace test_path {
         EXPECT_EQ(path->size(), 4);
         EXPECT_EQ(path->empty(), false);
         EXPECT_NEAR(path->getCost(), 3.0, 0.001);
-        EXPECT_NEAR(path->heuristic_cost, path->getCost(), 0.001);
-        EXPECT_EQ((path->nodes == std::deque<k_SPwLO::NodeID> { 1, 2, 3, 4 }), true);
-        EXPECT_EQ(path->edge_to_weight.size(), 3);
-        for (const auto& [edge, weight] : path->edge_to_weight) {
+        EXPECT_NEAR(path->heuristic_cost_, path->getCost(), 0.001);
+        EXPECT_EQ((path->nodes_ == std::deque<k_SPwLO::NodeID> { 1, 2, 3, 4 }), true);
+        EXPECT_EQ(path->edge_to_wgt_.size(), 3);
+        for (const auto& [edge, weight] : path->edge_to_wgt_) {
             EXPECT_NEAR(weight, 1.0, 0.001);
         }
-        EXPECT_EQ(path->end(), 4);
+        EXPECT_EQ(path->back(), 4);
         EXPECT_EQ(path->containsEdge(std::make_pair(1, 2)), true);
         EXPECT_EQ(path->containsEdge(std::make_pair(2, 3)), true);
         EXPECT_EQ(path->containsEdge(std::make_pair(3, 4)), true);
@@ -37,10 +37,10 @@ namespace test_path {
         EXPECT_EQ(empty_path.size(), 0);
         EXPECT_EQ(empty_path.empty(), true);
         EXPECT_NEAR(empty_path.getCost(), 0.0, 0.001);
-        EXPECT_NEAR(empty_path.heuristic_cost, empty_path.getCost(), 0.001);
-        EXPECT_EQ((empty_path.nodes == std::deque<k_SPwLO::NodeID> {}), true);
-        EXPECT_EQ(empty_path.edge_to_weight.size(), 0);
-        EXPECT_EQ(empty_path.end(), -1);
+        EXPECT_NEAR(empty_path.heuristic_cost_, empty_path.getCost(), 0.001);
+        EXPECT_EQ((empty_path.nodes_ == std::deque<k_SPwLO::NodeID> {}), true);
+        EXPECT_EQ(empty_path.edge_to_wgt_.size(), 0);
+        EXPECT_EQ(empty_path.back(), -1);
     }
 
     TEST_F(TestPathFixture, testInitializePathUsingAnotherPath)
@@ -48,10 +48,10 @@ namespace test_path {
         Path new_path { *path };
         EXPECT_EQ(new_path.size(), 4);
         EXPECT_NEAR(new_path.getCost(), 3.0, 0.001);
-        EXPECT_NEAR(new_path.heuristic_cost, new_path.getCost(), 0.001);
-        EXPECT_EQ((new_path.nodes == std::deque<k_SPwLO::NodeID> { 1, 2, 3, 4 }), true);
-        EXPECT_EQ(new_path.edge_to_weight.size(), 3);
-        for (const auto& [edge, weight] : new_path.edge_to_weight) {
+        EXPECT_NEAR(new_path.heuristic_cost_, new_path.getCost(), 0.001);
+        EXPECT_EQ((new_path.nodes_ == std::deque<k_SPwLO::NodeID> { 1, 2, 3, 4 }), true);
+        EXPECT_EQ(new_path.edge_to_wgt_.size(), 3);
+        for (const auto& [edge, weight] : new_path.edge_to_wgt_) {
             EXPECT_NEAR(weight, 1.0, 0.001);
         }
     }
@@ -59,12 +59,12 @@ namespace test_path {
     TEST_F(TestPathFixture, testEmplaceBack)
     {
         std::optional<Path> new_path = path->emplaceBackToGenerateNewPath(5, *map);
-        EXPECT_EQ((new_path.value().nodes == std::deque<k_SPwLO::NodeID> { 1, 2, 3, 4, 5 }), true);
+        EXPECT_EQ((new_path.value().nodes_ == std::deque<k_SPwLO::NodeID> { 1, 2, 3, 4, 5 }), true);
         EXPECT_NEAR(new_path.value().getCost(), 4.0, 0.001);
-        EXPECT_NEAR(new_path.value().heuristic_cost, new_path.value().getCost(), 0.001);
+        EXPECT_NEAR(new_path.value().heuristic_cost_, new_path.value().getCost(), 0.001);
         path->emplaceBack(12, *map);
-        EXPECT_EQ((path->nodes == std::deque<k_SPwLO::NodeID> { 1, 2, 3, 4, 12 }), true);
-        EXPECT_NEAR(path->cost, 4.0, 0.001);
+        EXPECT_EQ((path->nodes_ == std::deque<k_SPwLO::NodeID> { 1, 2, 3, 4, 12 }), true);
+        EXPECT_NEAR(path->cost_, 4.0, 0.001);
     }
 
     TEST_F(TestPathFixture, testEmplaceBackAnInvalidNode)
@@ -79,15 +79,15 @@ namespace test_path {
         Path empty_path;
         EXPECT_EQ(empty_path.empty(), true);
         std::optional<Path> new_path = empty_path.emplaceBackToGenerateNewPath(1, *map);
-        EXPECT_EQ(new_path.value().nodes, std::deque<k_SPwLO::NodeID> { 1 });
-        EXPECT_EQ(new_path.value().edge_to_weight.empty(), true);
+        EXPECT_EQ(new_path.value().nodes_, std::deque<k_SPwLO::NodeID> { 1 });
+        EXPECT_EQ(new_path.value().edge_to_wgt_.empty(), true);
         EXPECT_NEAR(new_path.value().getCost(), 0.0, 0.001);
-        EXPECT_NEAR(new_path.value().heuristic_cost, new_path.value().getCost(), 0.001);
+        EXPECT_NEAR(new_path.value().heuristic_cost_, new_path.value().getCost(), 0.001);
         empty_path.emplaceBack(1, *map);
-        EXPECT_EQ(empty_path.nodes, std::deque<k_SPwLO::NodeID> { 1 });
-        EXPECT_EQ(empty_path.edge_to_weight.empty(), true);
+        EXPECT_EQ(empty_path.nodes_, std::deque<k_SPwLO::NodeID> { 1 });
+        EXPECT_EQ(empty_path.edge_to_wgt_.empty(), true);
         EXPECT_NEAR(empty_path.getCost(), 0.0, 0.001);
-        EXPECT_NEAR(empty_path.heuristic_cost, empty_path.getCost(), 0.001);
+        EXPECT_NEAR(empty_path.heuristic_cost_, empty_path.getCost(), 0.001);
     }
 
     TEST_F(TestPathFixture, testAppend)
@@ -113,9 +113,9 @@ namespace test_path {
 
     TEST_F(TestPathFixture, testSetHeuristicCost)
     {
-        EXPECT_NEAR(path->heuristic_cost, 3, 0.001);
+        EXPECT_NEAR(path->heuristic_cost_, 3, 0.001);
         path->setHeuristicCost(233.0);
-        EXPECT_NEAR(path->heuristic_cost, 233.0, 0.001);
+        EXPECT_NEAR(path->heuristic_cost_, 233.0, 0.001);
     }
 
     TEST_F(TestPathFixture, testGetSimilarity)

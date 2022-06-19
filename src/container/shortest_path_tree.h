@@ -5,8 +5,8 @@
 
 #include <boost/graph/dijkstra_shortest_paths.hpp>
 
-#include "../map/map.h"
-#include "../solver/Dijkstra_solver.h"
+#include "../map/map_interface.h"
+#include "../solver/a_star_solver.h"
 #include "../util/path.h"
 
 namespace k_SPwLO {
@@ -14,7 +14,7 @@ namespace k_SPwLO {
 class ShortestPathTree {
 public:
     ShortestPathTree() = default;
-    explicit ShortestPathTree(NodeID _root, bool _from_src, const Map& _map)
+    explicit ShortestPathTree(NodeID _root, bool _from_src, const MapInterface& _map)
         : root(_root)
         , from_src(_from_src)
         , map(_map)
@@ -39,7 +39,7 @@ private:
     // 路径的起点s或终点t。
     NodeID root;
     // 用于求得路径的地图。
-    const Map& map;
+    const MapInterface& map;
     // 从节点n到从始于此节点到root的最短路径的映射。
     std::map<NodeID, Path> n_to_path;
 };

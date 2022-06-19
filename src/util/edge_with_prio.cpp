@@ -2,24 +2,22 @@
 
 using k_SPwLO::EdgeWithPrio;
 
-void EdgeWithPrio::calPriority(const Map& map)
+void EdgeWithPrio::calPriority(const MapInterface& map)
 {
     // Given an edge e(a,b) on some path p in P_LO.
     std::set<Path> p_s;
     // E_inc(a): the set of all incoming edges e(n_i,a) to a from node n_i in N\{b}.
-    for (auto [e_i, e_end] = boost::in_edges(e.first, map.graph); e_i != e_end; ++e_i) {
-        NodeID src_id = boost::source(*e_i, map.graph);
+    for (const auto& src_id : map.getInNodes(e.first)) {
         if (src_id == e.second) {
             continue;
         }
         // E_out(b): the set of all outgoing edges e(b,n_j) from b to some node n_j in N\{a}.
-        for (auto [e_i_, e_end_] = boost::out_edges(e.second, map.graph); e_i_ != e_end_; ++e_i_) {
-            NodeID dst_id = boost::target(*e_i_, map.graph);
+        for (const auto dst_id : map.getOutNodes(e.second)) {
             if (dst_id == e.first) {
                 continue;
             }
             // The shortest path from every n_i in E_inc(a) to n_j in E_out(b).
-            Path p = DijkstraSolver::findPath(src_id, dst_id, map);
+            Path p = Path { AStarSolver::findPath(src_id, dst_id, map), map };
             p_s.insert(std::move(p));
         }
     }

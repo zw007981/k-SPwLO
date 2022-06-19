@@ -2,19 +2,20 @@
 
 #include <set>
 
-#include "../map/map.h"
-#include "../solver/Dijkstra_solver.h"
+#include "../map/map_interface.h"
+#include "../solver/a_star_solver.h"
+#include "path.h"
 
 namespace k_SPwLO {
 // 边e和prio(e)组成的结构体，用于ESX算法。
 struct EdgeWithPrio {
     EdgeWithPrio() = default;
-    explicit EdgeWithPrio(Edge _e, const Map& map)
+    explicit EdgeWithPrio(EdgeID _e, const MapInterface& map)
         : e(_e)
     {
         calPriority(map);
     }
-    explicit EdgeWithPrio(NodeID src_id, NodeID dst_id, const Map& map)
+    explicit EdgeWithPrio(NodeID src_id, NodeID dst_id, const MapInterface& map)
         : e(std::make_pair(src_id, dst_id))
     {
         calPriority(map);
@@ -37,9 +38,9 @@ struct EdgeWithPrio {
         }
     }
     // 计算边的优先级。
-    void calPriority(const Map& map);
+    void calPriority(const MapInterface& map);
     // 地图中的边。
-    Edge e;
+    EdgeID e;
     // 边的优先级。
     int prio { 0 };
 };

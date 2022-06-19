@@ -1,8 +1,7 @@
-#include <gmock/gmock.h>
-
 #include <memory>
 
 #include "../src/container/shortest_path_tree.h"
+#include "gtest/gtest.h"
 
 namespace testing {
 namespace test_shortest_path_tree {

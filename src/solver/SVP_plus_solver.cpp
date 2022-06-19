@@ -7,10 +7,10 @@ std::vector<k_SPwLO::Path> SVPPlusSolver::findKShortestPaths(NodeID src_id, Node
     checkInput(src_id, dst_id, k, theta, this->map);
     printInputInfo(src_id, dst_id, k, theta, this->map);
     std::vector<Path> solution;
-    Path shortest_path = DijkstraSolver::findPath(src_id, dst_id, this->map);
+    Path shortest_path = Path { AStarSolver::findPath(src_id, dst_id, this->map), map };
     if (shortest_path.empty()) {
-        LOG(WARNING) << "Can not find path from " << this->map.getInfoOfNode(src_id)
-                              << " to " << this->map.getInfoOfNode(dst_id) << "!";
+        LOG(WARNING) << "Can not find path from " << this->map.getNodeInfo(src_id)
+                     << " to " << this->map.getNodeInfo(dst_id) << "!";
         return solution;
     } else if (k == 1) {
         solution.emplace_back(shortest_path);
@@ -27,7 +27,7 @@ std::vector<k_SPwLO::Path> SVPPlusSolver::findKShortestPaths(NodeID src_id, Node
     // Line#7: while P_LO contains less than k paths and Q not empty do.
     while (solution.size() < k && !this->queue.empty()) {
         NodeID n = this->queue.popAndReturn().node_id_;
-        // Line#9: p_n <-- RetriveSingleViaPath(T_sn, T_nt, n).
+        // Line#9: p_n <-- RetrieveSingleViaPath(T_sn, T_nt, n).
         Path path_n = tree_from_src->getPathOfNode(n);
         path_n.append(tree_to_dst->getPathOfNode(n), this->map);
         // Line#10: if Sim(p_n, p) <= theta for all p in P_LO then.
@@ -48,10 +48,10 @@ std::vector<k_SPwLO::Path> SVPPlusSolver::findKShortestPaths(NodeID src_id, Node
 
 void SVPPlusSolver::updateQueue(const ShortestPathTree& tree_from_src, const ShortestPathTree& tree_to_dst)
 {
-    for (auto [v_i, v_end] = boost::vertices(map.graph); v_i != v_end; ++v_i) {
-        double d_sn { tree_from_src.getCostOfNode(*v_i) }, d_nt { tree_to_dst.getCostOfNode(*v_i) };
+    for (NodeID node = 0; node < map.getNumNodes(); node++) {
+        double d_sn { tree_from_src.getCostOfNode(node) }, d_nt { tree_to_dst.getCostOfNode(node) };
         if (d_sn > 0.0 && d_nt > 0.0) {
-            queue.push(NodeWithCost(*v_i, d_sn + d_nt));
+            queue.push(NodeWithCost(node, d_sn + d_nt));
         }
     }
 }

@@ -4,15 +4,15 @@ using k_SPwLO::ShortestPathTree;
 
 void ShortestPathTree::buildShortestPathTree()
 {
-    if (root < 0 || root >= boost::num_vertices(map.graph)) {
+    if (!map.isNodeExist(root)) {
         LOG(ERROR) << "Root " << root << " must be valid!!!";
         throw std::invalid_argument("Root must be valid!!!");
     }
-    for (auto [v_i, v_end] = boost::vertices(map.graph); v_i != v_end; ++v_i) {
+    for (NodeID node = 0; node < map.getNumNodes(); node++) {
         if (from_src) {
-            n_to_path[*v_i] = DijkstraSolver::findPath(root, *v_i, map);
+            n_to_path[node] = Path { AStarSolver::findPath(root, node, map), map };
         } else {
-            n_to_path[*v_i] = DijkstraSolver::findPath(*v_i, root, map);
+            n_to_path[node] = Path { AStarSolver::findPath(node, root, map), map };
         }
     }
 }

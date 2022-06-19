@@ -1,14 +1,14 @@
 #pragma once
 
 #include "../container/heap.hpp"
-#include "Dijkstra_solver.h"
+#include "a_star_solver.h"
 #include "base_solver.h"
 
 namespace k_SPwLO {
 // 基于OnePassPlus算法的求解器。
 class OnePassPlusSolver : public BaseSolver {
 public:
-    explicit OnePassPlusSolver(const Map& _map, bool _use_heuristic_cost = true)
+    explicit OnePassPlusSolver(const MapInterface& _map, bool _use_heuristic_cost = true)
         : map(_map)
         , use_heuristic_cost(_use_heuristic_cost)
     {
@@ -30,7 +30,7 @@ private:
     // 从queue中抛出最短的路径时是否使用heuristic cost代替cost。
     bool use_heuristic_cost { true };
     // 用于规划路径的地图。
-    const Map& map;
+    const MapInterface& map;
     // 用于存储路径的min-priority queue。
     DAryHeap<Path> queue;
     // 因为违法Lemma 1而被剪枝的路径。

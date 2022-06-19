@@ -11,47 +11,27 @@ if(CCACHE_PROGRAM)
 endif()
 
 # 运行基于k-SPwLO的路径规划求解器。
-set(Boost_USE_MULTITHREADED TRUE)
-add_definitions(-DBOOST_LOG_DYN_LTINK)
-find_package(
-  Boost REQUIRED
-  COMPONENTS log date_time
-  REQUIRED)
-file(
-  GLOB
-  SOLVER_SRC
-  CONFIGURE_DEPENDS
-  "src/container/*.cpp"
-  "src/container/*.hpp"
-  "src/map/vertex_finder/*.cpp"
-  "src/map/*.cpp"
-  "src/solver/*.cpp"
-  "src/util/logger/*.cpp"
-  "src/util/*.cpp"
-  "src/util/*.hpp")
-add_executable(run_solver src/main.cpp ${SOLVER_SRC})
-target_link_libraries(run_solver ${Boost_LIBRARIES})
+# =================================================================用到的库。
+find_package(Boost REQUIRED)
+set(EXTERNAL_LIB ${Boost_LIBRARIES} pthread)
+# =================================================================源文件。
+file(GLOB_RECURSE SRC_FILE CONFIGURE_DEPENDS "src/*.cpp")
+get_filename_component(abs_path_main ${CMAKE_SOURCE_DIR}/src/main.cpp ABSOLUTE)
+list(REMOVE_ITEM SRC_FILE "${abs_path_main}")
+# =================================================================生成可执行文件。
+add_executable(run_solver src/main.cpp ${SRC_FILE})
+target_link_libraries(run_solver ${EXTERNAL_LIB})
 
 # 运行单元测试。
-enable_testing()
-include(GoogleTest)
-find_package(GTest REQUIRED)
-file(GLOB TEST_SRC CONFIGURE_DEPENDS "test/*.t.cpp")
-add_executable(test_solver ${SOLVER_SRC} ${TEST_SRC})
-target_link_libraries(test_solver ${Boost_LIBRARIES} gmock gtest)
-gtest_discover_tests(test_solver XML_OUTPUT_DIR
-                     ${CMAKE_CURRENT_BINARY_DIR}/Testing)
-
-# 开启头文件预编译。
-message(STATUS "在k-SPwLO中开启头文件预编译。")
-file(
-  GLOB
-  HEADER_TO_PRECOMPILE
-  "src/container/*.h"
-  "src/container/*.hpp"
-  "src/map/vertex_finder/*.h"
-  "src/util/logger/*.h"
-  "src/util/*.h"
-  "src/util/*.hpp")
-target_precompile_headers(run_solver PRIVATE ${HEADER_TO_PRECOMPILE})
-target_precompile_headers(test_solver PRIVATE ${HEADER_TO_PRECOMPILE})
+find_package(GTest)
+if(GTest_FOUND)
+    enable_testing()
+    include(GoogleTest)
+    file(GLOB_RECURSE TEST_FILE CONFIGURE_DEPENDS "test/*.t.cpp")
+    add_executable(test_solver ${TEST_FILE} ${SRC_FILE})
+    target_link_libraries(test_solver ${EXTERNAL_LIB} gtest gmock)
+    gtest_discover_tests(test_solver XML_OUTPUT_DIR
+                       ${CMAKE_CURRENT_BINARY_DIR}/Testing)
+else(GTest_FOUND)
+    message(WARNING "Unable to find GTest!")
+endif(GTest_FOUND)

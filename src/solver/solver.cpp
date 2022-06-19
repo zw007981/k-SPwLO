@@ -8,7 +8,8 @@ Solver::Solver(const std::string& config_file_path)
     nlohmann::json config_file = nlohmann::json::parse(std::ifstream(config_file_path));
     LOG(INFO) << "存储于" << config_file_path << "的配置文件读取完成。";
     // 初始化地图和求解器。
-    this->map = std::make_shared<Map>(config_file.at("MapFilePath"));
+    map = std::unique_ptr<MapInterface>(new Map());
+    map->loadMapFromFile(config_file.at("MapFilePath"));
     if (config_file.at("Solver") == "MultiPass") {
         this->solver = std::shared_ptr<BaseSolver>(new MultiPassSolver { *map });
     } else if (config_file.at("Solver") == "SVPPlus") {

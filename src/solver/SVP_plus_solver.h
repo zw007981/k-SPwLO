@@ -5,13 +5,13 @@
 #include "../container/heap.hpp"
 #include "../container/shortest_path_tree.h"
 #include "../util/node_with_cost.h"
-#include "Dijkstra_solver.h"
+#include "a_star_solver.h"
 #include "base_solver.h"
 
 namespace k_SPwLO {
 class SVPPlusSolver : public BaseSolver {
 public:
-    explicit SVPPlusSolver(const Map& _map)
+    explicit SVPPlusSolver(const MapInterface& _map)
         : map(_map)
     {
         this->type = SolverType::SVP_PLUS;
@@ -26,7 +26,7 @@ private:
 
 private:
     // 用于规划路径的地图。
-    const Map& map;
+    const MapInterface& map;
     // 用于存储节点的min-priority queue。
     DAryHeap<NodeWithCost> queue;
 };

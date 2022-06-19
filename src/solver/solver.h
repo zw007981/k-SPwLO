@@ -20,7 +20,7 @@ public:
     void runSolver();
 
 private:
-    std::shared_ptr<Map> map;
+    std::unique_ptr<MapInterface> map;
     std::shared_ptr<BaseSolver> solver;
     // 起点坐标。
     NodeID src_id;
