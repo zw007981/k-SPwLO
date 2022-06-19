@@ -43,6 +43,9 @@ bool MultiPassSolver::tryToAddAlternativePath(NodeID src_id, NodeID dst_id, doub
         // Line#11: foreach outgoing edge (n, n_c) in E do.
         for (const auto n_c : map.getOutNodes(current_path.back())) {
             // Line#12: expand path p_c.
+            if (current_path.containsNode(n_c)) {
+                continue;
+            }
             std::optional<Path> p_c = current_path.emplaceBackToGenerateNewPath(n_c, this->map);
             if (p_c.has_value() == false) {
                 continue;
