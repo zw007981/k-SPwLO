@@ -8,15 +8,15 @@ void EdgeWithPrio::calPriority(const MapInterface& map)
     std::set<Path> p_s;
     // E_inc(a): the set of all incoming edges e(n_i,a) to a from node n_i in N\{b}.
     auto inc_a = std::set<NodeID>();
-    for (const NodeID& src_node : map.getInNodes(e.first)) {
-        if (src_node != e.second) {
+    for (const NodeID& src_node : map.getInNodes(edge_.first)) {
+        if (src_node != edge_.second) {
             inc_a.insert(src_node);
         }
     }
     // E_out(b): the set of all outgoing edges e(b,n_j) from b to some node n_j in N\{a}.
     auto out_b = std::set<NodeID>();
-    for (const NodeID& tgt_node : map.getOutNodes(e.second)) {
-        if (tgt_node != e.first) {
+    for (const NodeID& tgt_node : map.getOutNodes(edge_.second)) {
+        if (tgt_node != edge_.first) {
             out_b.insert(tgt_node);
         }
     }
@@ -31,9 +31,9 @@ void EdgeWithPrio::calPriority(const MapInterface& map)
     }
     for (const auto& path : p_s) {
         // p_s': all paths p in p_s that cross edge e.
-        if (path.containsEdge(this->e)) {
+        if (path.containsEdge(this->edge_)) {
             // prio(e): a priority to edge, which is set to |p_s'|.
-            this->prio++;
+            this->prio_++;
         }
     }
 }

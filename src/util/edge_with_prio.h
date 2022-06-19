@@ -10,38 +10,35 @@ namespace k_SPwLO {
 // 边e和prio(e)组成的结构体，用于ESX算法。
 struct EdgeWithPrio {
     EdgeWithPrio() = default;
-    explicit EdgeWithPrio(EdgeID _e, const MapInterface& map)
-        : e(_e)
+    explicit EdgeWithPrio(EdgeID edge, const MapInterface& map)
+        : edge_(edge)
     {
         calPriority(map);
     }
     explicit EdgeWithPrio(NodeID src_id, NodeID dst_id, const MapInterface& map)
-        : e(std::make_pair(src_id, dst_id))
+        : edge_(std::make_pair(src_id, dst_id))
     {
         calPriority(map);
     }
-    EdgeWithPrio(const EdgeWithPrio& another)
-        : e(another.e)
-        , prio(another.prio)
+
+    bool operator==(const EdgeWithPrio& rhs) const
     {
+        return this->edge_ == rhs.edge_;
     }
-    bool operator==(const EdgeWithPrio& another) const
+    bool operator<(const EdgeWithPrio& rhs) const
     {
-        return this->e == another.e;
-    }
-    bool operator<(const EdgeWithPrio& another) const
-    {
-        if (this->prio != another.prio) {
-            return this->prio < another.prio;
+        if (this->prio_ != rhs.prio_) {
+            return this->prio_ < rhs.prio_;
         } else {
-            return this->e < another.e;
+            return this->edge_ < rhs.edge_;
         }
     }
     // 计算边的优先级。
     void calPriority(const MapInterface& map);
+
     // 地图中的边。
-    EdgeID e;
+    EdgeID edge_;
     // 边的优先级。
-    int prio { 0 };
+    int prio_ { 0 };
 };
 }
