@@ -71,7 +71,7 @@ void Path::emplaceBack(NodeID node_id, const MapInterface& map)
                    << " to path( " << this->getInfoOfPath(map) << ")!!!";
         throw std::invalid_argument("Path is supposed to be loopless!!!");
     } else {
-        if (map.isEdgeExist(nodes_.back(), node_id)) {
+        if (!map.isEdgeExist(nodes_.back(), node_id)) {
             LOG(ERROR) << "Edge " << map.getNodeInfo(nodes_.back()) << "-->"
                        << map.getNodeInfo(node_id) << " doesn't exist!!!";
             throw std::invalid_argument("Edge doesn't exist!!!");
