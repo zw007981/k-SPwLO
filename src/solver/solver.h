@@ -20,15 +20,17 @@ public:
     void runSolver();
 
 private:
-    std::unique_ptr<MapInterface> map;
-    std::shared_ptr<BaseSolver> solver;
+    // 路径规划时使用的地图。
+    std::unique_ptr<MapInterface> map_;
+    // 使用的k_SPwLO求解器。
+    std::unique_ptr<BaseSolver> solver_;
     // 起点坐标。
-    NodeID src_id;
+    NodeID src_node_ { -1 };
     // 终点坐标。
-    NodeID dst_id;
+    NodeID tgt_node_ { -1 };
     // 希望求解的路径的数量。
-    int k;
+    int k_ { -1 };
     // The similarity threshold.
-    double theta;
+    double theta_ { 0.0 };
 };
 }
