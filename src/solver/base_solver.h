@@ -28,13 +28,15 @@ struct Query {
         , theta(_theta)
     {
     }
-    // 打印query信息。
-    void printInfo(const MapInterface& map) const
+    // 以string的形式返回query的信息（方便后续打印）。
+    std::string getInfoInStr(const MapInterface& map) const
     {
-        LOG(INFO) << "k-SPwLO query: " << std::setprecision(3)
+        std::ostringstream info;
+        info << "k-SPwLO query: " << std::setprecision(3)
                   << "source node " << map.getNodeInfo(src_node)
                   << " --> target node " << map.getNodeInfo(tgt_node)
                   << ", k = " << k << ", similarity threshold = " << theta << ".";
+        return info.str();
     }
 
     // 路径规划起始点。

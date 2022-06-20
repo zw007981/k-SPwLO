@@ -57,7 +57,7 @@ TEST_F(TestBaseSolverFixture, testCheckInput)
     int k { 4 }, invalid_k { -1 };
     double theta { 0.3 }, invalid_theta { -0.4444 };
     auto query = Query(src_node, tgt_node, k, theta);
-    query.printInfo(*map_);
+    LOG(INFO) << query.getInfoInStr(*map_);
     EXPECT_NO_THROW(SolverForTest::checkInput(query, *map_));
     EXPECT_ANY_THROW(SolverForTest::checkInput(Query(invalid_src_node, tgt_node, k, theta), *map_));
     EXPECT_ANY_THROW(SolverForTest::checkInput(Query(src_node, invalid_tgt_node, k, theta), *map_));
