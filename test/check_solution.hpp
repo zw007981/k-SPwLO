@@ -1,8 +1,10 @@
 #pragma once
 
+#include <float.h>
 #include <iomanip>
 
 #include "../src/map/map_interface.h"
+#include "../src/solver/a_star_solver.h"
 #include "../src/solver/base_solver.h"
 #include "../src/util/constants.h"
 #include "../src/util/logger/easylogging++.h"
@@ -11,14 +13,28 @@
 namespace k_SPwLO {
 class CheckSolution {
 public:
-    // 检查sol是否合法：1)路径之间相似度小于theta；2）路径中的边在地图中存在；3）起始/终止点完全相同。
-    static bool isSolutionValid(const Solution& sol, const MapInterface& map, double theta)
+    // 检查sol是否合法：1)起始/目标点与query相同；2）路径中的边在地图中存在；
+    // 3）路径之间相似度小于theta；4）最短路径的长度与最优路径的相等。
+    static bool isSolutionValid(const Query& query, const Solution& sol, const MapInterface& map)
     {
+        auto optimal_path = Path { AStarSolver::findPath(query.src_node, query.tgt_node, map), map };
+        // =================================================================若A*求解器无解则不应该找到任何路径。
+        if (optimal_path.empty() && !sol.empty()) {
+            LOG(ERROR) << "In this case, no path should be found!!!";
+            return false;
+        }
+        double smallest_cost = DBL_MAX;
         for (int i = 0; i < sol.size(); ++i) {
             const auto& lhs = sol[i];
+            smallest_cost = std::min(lhs.getCost(), smallest_cost);
             // =================================================================路径不能为空。
             if (lhs.empty()) {
                 LOG(ERROR) << "Path is empty!!!";
+                return false;
+            }
+            // =================================================================起始/目标点与query相同。
+            if (lhs.nodes_.front() != query.src_node || lhs.nodes_.back() != query.tgt_node) {
+                LOG(ERROR) << lhs.getInfoOfPath(map) << " does not match query: " << query.getInfoInStr(map) << "!!!";
                 return false;
             }
             // =================================================================每条边都必须合法。
@@ -32,11 +48,6 @@ public:
             }
             for (int j = i + 1; j < sol.size(); ++j) {
                 const auto& rhs = sol[j];
-                // =================================================================两条路径的起始点必须相同。
-                if (lhs.nodes_.front() != rhs.nodes_.front() || lhs.nodes_.back() != rhs.nodes_.back()) {
-                    LOG(ERROR) << lhs.getInfoOfPath(map) << " does not match " << rhs.getInfoOfPath(map) << "!!!";
-                    return false;
-                }
                 // =================================================================相似度必须小于theta。
                 double overlap = 0.0;
                 for (const auto& edge : lhs_edges) {
@@ -45,12 +56,17 @@ public:
                     }
                 }
                 double similarity = overlap / std::max(std::min(lhs.getCost(), rhs.getCost()), DOUBLE_EPS);
-                if (similarity >= theta + DOUBLE_EPS) {
+                if (similarity >= query.theta + DOUBLE_EPS) {
                     LOG(ERROR) << "Similarity between " << rhs.getInfoOfPath(map) << " and " << lhs.getInfoOfPath(map)
-                               << std::setprecision(3) << " is " << similarity << " exceeds " << theta << "!!!";
+                               << std::setprecision(3) << " is " << similarity << " exceeds " << query.theta << "!!!";
                     return false;
                 }
             }
+        }
+        // =================================================================最短路径的长度与最优路径的相等。
+        if (smallest_cost > optimal_path.getCost() - 0.001) {
+            LOG(ERROR) << "Smallest cost of paths in solution exceeds " << optimal_path.getCost() << "!!!";
+            return false;
         }
         return true;
     }
