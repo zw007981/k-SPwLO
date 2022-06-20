@@ -28,7 +28,9 @@ Solver::Solver(const std::string& config_file_path)
 
 void Solver::runSolver()
 {
-    auto solution = solver_->findKShortestPaths(src_node_, tgt_node_, k_, theta_);
+    auto query = Query(src_node_, tgt_node_, k_, theta_);
+    auto solution = solver_->findKShortestPaths(query);
+    LOG(INFO) << query.getInfoInStr(*map_);
     LOG(INFO) << "Query result:";
     for (const auto& path : solution) {
         LOG(INFO) << path.getInfoOfPath(*map_);
