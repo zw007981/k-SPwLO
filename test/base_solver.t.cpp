@@ -6,14 +6,9 @@ namespace k_SPwLO::test_base_solver {
 class SolverForTest : public BaseSolver {
 public:
     // 检测输入的合法性，如果不合法则抛出异常。
-    static void checkInput(NodeID src_node, NodeID tgt_node, int k, double theta, const MapInterface& map)
+    static void checkInput(const Query& query, const MapInterface& map)
     {
-        BaseSolver::checkInput(src_node, tgt_node, k, theta, map);
-    }
-    // 将输入信息打印到日志中。
-    static void printInputInfo(NodeID src_node, NodeID tgt_node, int k, double theta, const MapInterface& map)
-    {
-        BaseSolver::printInputInfo(src_node, tgt_node, k, theta, map);
+        BaseSolver::checkInput(query, map);
     }
     // 检查path是否符合Lemma2，即与已有solution的相似度必须都小于theta。
     static bool checkLemma2(const Path& path, const Solution& solution, double theta)
@@ -61,12 +56,13 @@ TEST_F(TestBaseSolverFixture, testCheckInput)
     NodeID tgt_node { 44 }, invalid_tgt_node { 44444444 };
     int k { 4 }, invalid_k { -1 };
     double theta { 0.3 }, invalid_theta { -0.4444 };
-    SolverForTest::printInputInfo(src_node, tgt_node, k, theta, *map_);
-    EXPECT_NO_THROW(SolverForTest::checkInput(src_node, tgt_node, k, theta, *map_));
-    EXPECT_ANY_THROW(SolverForTest::checkInput(invalid_src_node, tgt_node, k, theta, *map_));
-    EXPECT_ANY_THROW(SolverForTest::checkInput(src_node, invalid_tgt_node, k, theta, *map_));
-    EXPECT_ANY_THROW(SolverForTest::checkInput(src_node, tgt_node, invalid_k, theta, *map_));
-    EXPECT_ANY_THROW(SolverForTest::checkInput(src_node, tgt_node, k, invalid_theta, *map_));
+    auto query = Query(src_node, tgt_node, k, theta);
+    query.printInfo(*map_);
+    EXPECT_NO_THROW(SolverForTest::checkInput(query, *map_));
+    EXPECT_ANY_THROW(SolverForTest::checkInput(Query(invalid_src_node, tgt_node, k, theta), *map_));
+    EXPECT_ANY_THROW(SolverForTest::checkInput(Query(src_node, invalid_tgt_node, k, theta), *map_));
+    EXPECT_ANY_THROW(SolverForTest::checkInput(Query(src_node, tgt_node, invalid_k, theta), *map_));
+    EXPECT_ANY_THROW(SolverForTest::checkInput(Query(src_node, tgt_node, k, invalid_theta), *map_));
 }
 
 TEST_F(TestBaseSolverFixture, testCheckLemma2)

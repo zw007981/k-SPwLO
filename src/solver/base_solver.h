@@ -18,22 +18,49 @@ enum class SolverType {
     ESX
 };
 
+// k-SPwLO query.
+struct Query {
+    // 用路径规划起始点，目标点，路径数量和相似度阈值初始化Query。
+    explicit Query(NodeID _src_node, NodeID _tgt_node, int _k, double _theta)
+        : src_node(_src_node)
+        , tgt_node(_tgt_node)
+        , k(_k)
+        , theta(_theta)
+    {
+    }
+    // 打印query信息。
+    void printInfo(const MapInterface& map) const
+    {
+        LOG(INFO) << "k-SPwLO query: " << std::setprecision(3)
+                  << "source node " << map.getNodeInfo(src_node)
+                  << " --> target node " << map.getNodeInfo(tgt_node)
+                  << ", k = " << k << ", similarity threshold = " << theta << ".";
+    }
+
+    // 路径规划起始点。
+    NodeID src_node;
+    // 路径规划目标点。
+    NodeID tgt_node;
+    // 寻找至多k条路径。
+    int k;
+    // 路径之间的相似度阈值。
+    double theta;
+};
+
 using Solution = std::vector<Path>;
 
 // 基础求解器类。
 class BaseSolver {
 public:
     virtual ~BaseSolver() = default;
-    // 寻找至多k条起始于src id，终止于dst id且互相之间相似度不大于theta的路径。
-    virtual Solution findKShortestPaths(NodeID src_node, NodeID tgt_node, int k, double theta) = 0;
+    // 根据query寻找若干条符合条件的路径。
+    virtual Solution findKShortestPaths(const Query& query) = 0;
     // 返回此求解器的种类。
     SolverType getSolverType() const { return typ_; };
 
 protected:
     // 检测输入的合法性，如果不合法则抛出异常。
-    static void checkInput(NodeID src_node, NodeID tgt_node, int k, double theta, const MapInterface& map);
-    // 将输入信息打印到日志中。
-    static void printInputInfo(NodeID src_node, NodeID tgt_node, int k, double theta, const MapInterface& map);
+    static void checkInput(const Query& query, const MapInterface& map);
     // 检查path是否符合Lemma2，即与已有solution的相似度必须都小于theta。
     static bool checkLemma2(const Path& path, const Solution& solution, double theta);
     // 检查path是否符合Lemma2，即与newly recommended path的相似度必须小于theta。

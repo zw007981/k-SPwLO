@@ -2,32 +2,24 @@
 
 using k_SPwLO::BaseSolver;
 
-void BaseSolver::checkInput(NodeID src_node, NodeID tgt_node, int k, double theta, const MapInterface& map)
+void BaseSolver::checkInput(const Query& query, const MapInterface& map)
 {
-    if (!map.isNodeExist(src_node)) {
-        LOG(ERROR) << "Source node = " << src_node << " is invalid!!!";
+    if (!map.isNodeExist(query.src_node)) {
+        LOG(ERROR) << "Source node = " << query.src_node << " is invalid!!!";
         throw std::invalid_argument("Source node invalid!!!");
     }
-    if (!map.isNodeExist(tgt_node)) {
-        LOG(ERROR) << "Target node = " << tgt_node << " is invalid!!!";
+    if (!map.isNodeExist(query.tgt_node)) {
+        LOG(ERROR) << "Target node = " << query.tgt_node << " is invalid!!!";
         throw std::invalid_argument("Target node invalid!!!");
     }
-    if (k <= 0) {
-        LOG(ERROR) << "K = " << k << " is invalid!!!";
+    if (query.k <= 0) {
+        LOG(ERROR) << "K = " << query.k << " is invalid!!!";
         throw std::invalid_argument("K invalid!!!");
     }
-    if (theta <= 0.0) {
-        LOG(ERROR) << "Theta = " << theta << " must be larger than 0.0!!!";
+    if (query.theta <= 0.0) {
+        LOG(ERROR) << "Theta = " << query.theta << " must be larger than 0.0!!!";
         throw std::invalid_argument("Theta invalid!!!");
     }
-}
-
-void BaseSolver::printInputInfo(NodeID src_node, NodeID tgt_node, int k, double theta, const MapInterface& map)
-{
-    LOG(INFO) << "k_SPwLO query: " << std::setprecision(3)
-              << "source node " << map.getNodeInfo(src_node)
-              << " --> target node " << map.getNodeInfo(tgt_node)
-              << ", k = " << k << ", similarity threshold theta = " << theta << ".";
 }
 
 bool BaseSolver::checkLemma2(const Path& path, const Solution& solution, double theta)
