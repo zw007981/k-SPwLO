@@ -33,9 +33,9 @@ struct Query {
     {
         std::ostringstream info;
         info << "k-SPwLO query: " << std::setprecision(3)
-                  << "source node " << map.getNodeInfo(src_node)
-                  << " --> target node " << map.getNodeInfo(tgt_node)
-                  << ", k = " << k << ", similarity threshold = " << theta << ".";
+             << "source node " << map.getNodeInfo(src_node)
+             << " --> target node " << map.getNodeInfo(tgt_node)
+             << ", k = " << k << ", similarity threshold = " << theta << ".";
         return info.str();
     }
 
@@ -70,16 +70,18 @@ protected:
     // 检查lhs是否符合Lemma3，即lhs < solution rhs。
     static bool checkLemma3(const Path& lhs, const Path& rhs, const Solution& solution);
     // 移除queue中不符合isValid函数的路径。
-    template <typename T, typename TFunc>
-    static void removeInvalidPath(T& queue, TFunc&& isValid)
+    template <typename TFunc>
+    static void removeInvalidPath(DAryHeap<Path>& queue, TFunc&& isValid)
     {
-        auto new_queue = createEmptyMinDHeap<Path>();
+        auto valid_path = std::vector<Path>();
         for (const auto& path : queue.getAll()) {
             if (isValid(path)) {
-                new_queue.push(path);
+                valid_path.push_back(path);
             }
         }
-        queue = std::move(new_queue);
+        if (valid_path.size() != queue.size()) {
+            queue = buildMinDHeap<Path>(2, valid_path);
+        }
     }
 
 protected:
