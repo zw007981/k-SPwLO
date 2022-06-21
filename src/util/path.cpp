@@ -77,10 +77,10 @@ void Path::emplaceBack(NodeID node_id, const MapInterface& map)
             throw std::invalid_argument("Edge doesn't exist!!!");
         } else {
             double wgt_of_edge = map.getEdgeCost(nodes_.back(), node_id);
-            nodes_.emplace_back(node_id);
             edge_to_wgt_[std::make_pair(nodes_.back(), node_id)] = wgt_of_edge;
             cost_ += wgt_of_edge;
             heuristic_cost_ = cost_;
+            nodes_.emplace_back(node_id);
         }
     }
 }
