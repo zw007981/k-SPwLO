@@ -63,3 +63,13 @@ if(GTest_FOUND)
 else()
     message(WARNING "找不到 GTest，未构建 test_solver")
 endif()
+
+# ==========================================
+# 3. 仅在本地环境中有 Google Benchmark 时构建benchmark
+find_package(benchmark CONFIG QUIET)
+if(TARGET benchmark::benchmark)
+    add_executable(bench_solver bench/main.bench.cpp)
+    target_link_libraries(bench_solver PRIVATE solver_core benchmark::benchmark)
+else()
+    message(STATUS "找不到 Google Benchmark，跳过 bench_solver")
+endif()
