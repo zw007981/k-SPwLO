@@ -16,6 +16,8 @@ enum class SolverType {
     UNDEFINED,
     // 单次精确搜索。
     ONE_PASS,
+    // 单次双剪枝。
+    ONE_PASS_PLUS,
     // 重启式双剪枝。
     MULTI_PASS,
     // 双树经由点。

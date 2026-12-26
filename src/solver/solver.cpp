@@ -11,6 +11,8 @@
 #include "exact_solver/multi_pass_solver.h"
 #include "exact_solver/one_pass_solver.h"
 #include "heuristic_solver/SVP_plus_solver.h"
+#include "heuristic_solver/esx_solver.h"
+#include "heuristic_solver/one_pass_plus_solver.h"
 
 namespace k_spwlo {
 Solver::Solver() : Solver(KSP_DATA_DIR "/config.json") {}
@@ -38,11 +40,17 @@ Solver::Solver(const std::string& config_file_path) : map_(std::make_unique<Map>
 }
 
 std::unique_ptr<BaseSolver> Solver::Create(const std::string& name, const MapInterface& map) {
+    if (name == "ESX") {
+        return std::make_unique<ESXSolver>(map);
+    }
     if (name == "OnePass") {
         return std::make_unique<OnePassSolver>(map);
     }
     if (name == "MultiPass") {
         return std::make_unique<MultiPassSolver>(map);
+    }
+    if (name == "OnePassPlus") {
+        return std::make_unique<OnePassPlusSolver>(map);
     }
     if (name == "SVPPlus") {
         return std::make_unique<SVPPlusSolver>(map);
