@@ -183,6 +183,13 @@ double Map::estHeuristicCost(NodeID src_node, NodeID tgt_node) const {
                : -1.0;
 }
 
+k_spwlo::Node Map::getNodePosition(NodeID node_id) const {
+    if (!isNodeExist(node_id)) {
+        throw std::out_of_range("地图节点编号越界");
+    }
+    return cpl_graph_[node_id];
+}
+
 std::string Map::getNodeInfo(NodeID node_id) const {
     if (!this->isNodeExist(node_id)) {
         return "";

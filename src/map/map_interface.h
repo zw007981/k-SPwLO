@@ -91,6 +91,8 @@ public:
     virtual double getEdgeCost(NodeID src_node, NodeID tgt_node) const = 0;
     // 估计从src node到tgt node的启发式cost。
     virtual double estHeuristicCost(NodeID, NodeID) const { return 0.0; }
+    // 查询原始坐标，纯拓扑地图可不提供空间信息。
+    virtual Node getNodePosition(NodeID) const { throw std::logic_error("该地图不提供节点坐标"); }
     // 以string形式返回编号为node id的节点的信息。
     virtual std::string getNodeInfo(NodeID node_id) const { return std::to_string(node_id); }
     // 以string的形式返回多个节点的信息。

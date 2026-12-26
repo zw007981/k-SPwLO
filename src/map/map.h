@@ -49,6 +49,8 @@ public:
     double getEdgeCost(NodeID src_node, NodeID tgt_node) const override;
     // 估计从src node到tgt node的启发式cost。
     double estHeuristicCost(NodeID src_node, NodeID tgt_node) const override;
+    // 返回节点原始坐标，编号越界时抛出异常。
+    Node getNodePosition(NodeID node_id) const override;
     // 以string形式返回编号为node id的节点的信息。
     std::string getNodeInfo(NodeID node_id) const override;
 

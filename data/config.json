@@ -1,14 +1,19 @@
 {
-    "?Solver": "使用的求解器类型，目前支持: MultiPass, SVPPlus, OnePassPlus, ESX.",
-    "Solver": "MultiPass",
+    "?Solver": "使用的求解器类型，目前支持: MultiPass, OnePass, SVPPlus, OnePassPlus, ESX.",
+    "Solver": "ESX",
     "?SrcID": "起点ID。",
     "SrcID": 0,
     "?DstID": "终点ID。",
-    "DstID": 66,
+    "DstID": 88,
     "?K": "希望求解的路径的数量。",
-    "K": 3,
+    "K": 4,
     "?Theta": "The similarity threshold.",
     "Theta": 0.5,
     "?MapFilePath": "地图文件地址",
-    "MapFilePath": "../data/map_example.txt"
+    "MapFilePath": "../data/map_example.txt",
+    "?Visualization": "可视化配置",
+    "Visualization": {
+        "OutputDirectory": "./output",
+        "AutoZoom": true
+    }
 }

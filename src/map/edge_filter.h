@@ -70,6 +70,8 @@ public:
                     nodes.end());
         return nodes;
     }
+    // 禁边视图沿用原始坐标。
+    Node getNodePosition(NodeID node) const override { return map_.getNodePosition(node); }
     // 禁边不改变原始代价。
     double getEdgeCost(NodeID from, NodeID to) const override { return map_.getEdgeCost(from, to); }
     // 删除边后原图一致启发仍是当前点对的下界。
