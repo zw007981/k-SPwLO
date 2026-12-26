@@ -30,9 +30,11 @@ class PrefixSearch {
 public:
     // 复制查询，借用地图、结果、统计和可选反向树。
     // dominance 为真时启用同末端支配剪枝，否则仅检查环与重叠。
+    // filter_unreachable 启用独立的反向连通性过滤。
     PrefixSearch(const MapInterface& map, const Query& query, Solution& accepted,
                  SearchStats& stats, bool dominance,
-                 std::optional<std::reference_wrapper<const ShortestPathTree>> bound = std::nullopt);
+                 std::optional<std::reference_wrapper<const ShortestPathTree>> bound = std::nullopt,
+                 bool filter_unreachable = false);
     // 搜至首个有效终点并追加，耗尽返回假。
     bool next();
     // 补齐新结果维度，同时清理队列和支配桶。
@@ -61,6 +63,8 @@ protected:
     SearchStats& stats_;
     // 反向树只用作估价，禁用时为空。
     std::optional<std::reference_wrapper<const ShortestPathTree>> bound_;
+    // 可选的反向连通性过滤，空向量保留原始枚举。
+    std::vector<bool> reachable_;
     // 每个节点首次成为标签的编号，未出现过的点不可能位于父链。
     std::vector<size_t> first_label_;
     // 标签数组只追加，扩容后通过下标重新访问。

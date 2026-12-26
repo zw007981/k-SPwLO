@@ -9,7 +9,7 @@ Solution OnePassSolver::findKShortestPaths(const Query& query) {
         return solution;
     }
     // 保留每条可行简单前缀，不做同末端支配。
-    PrefixSearch search(map_, query, solution, stats_, false);
+    PrefixSearch search(map_, query, solution, stats_, false, std::nullopt, filter_unreachable_);
     while (solution.size() < static_cast<size_t>(query.k)) {
         if (!search.next()) {
             break;

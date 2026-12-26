@@ -37,12 +37,15 @@ bool SearchLabel::dominates(const SearchLabel& other) const {
 
 PrefixSearch::PrefixSearch(const MapInterface& map, const Query& query, Solution& accepted,
                            SearchStats& stats, bool dominance,
-                           std::optional<std::reference_wrapper<const ShortestPathTree>> bound)
+                           std::optional<std::reference_wrapper<const ShortestPathTree>> bound,
+                           bool filter_unreachable)
     : map_(map),
       query_(query),
       accepted_(accepted),
       stats_(stats),
       bound_(bound),
+      reachable_(filter_unreachable ? reachableNodes(map, query.tgt_node, false)
+                                    : std::vector<bool>{}),
       first_label_(map.getNumNodes(), std::numeric_limits<size_t>::max()),
       buckets_(dominance ? map.getNumNodes() : 0) {
     if (!map.isNodeAvailable(query.src_node) || !map.isNodeAvailable(query.tgt_node)) {
@@ -133,6 +136,10 @@ void PrefixSearch::push(SearchLabel label) {
 void PrefixSearch::extend(size_t parent, NodeID next) {
     if (!map_.isNodeAvailable(next)) {
         throw std::invalid_argument("出邻接含无效节点");
+    }
+    if (!reachable_.empty() && !reachable_[next]) {
+        ++stats_.unreachable;
+        return;
     }
     if (contains(parent, next)) {
         ++stats_.cycles;

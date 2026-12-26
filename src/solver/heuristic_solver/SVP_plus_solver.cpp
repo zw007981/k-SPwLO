@@ -7,8 +7,31 @@
 
 namespace k_spwlo {
 namespace {
+// 若前驱与后继在同一条边上互指，移动拼接点不改变任何节点。
+// 沿两个方向标记整条公共链，所有链合计只访问线性数量的节点。
+void markEquivalent(NodeID via, const ShortestPathTree& forward, const ShortestPathTree& reverse,
+                    std::vector<bool>& covered) {
+    covered[via] = true;
+    const auto follow = [&](const ShortestPathTree& tree, const ShortestPathTree& other) {
+        auto node = via;
+        while (true) {
+            const auto next = tree.link(node);
+            if (next < 0 || other.link(next) != node) {
+                return;
+            }
+            covered[next] = true;
+            node = next;
+        }
+    };
+    follow(forward, reverse);
+    follow(reverse, forward);
+}
+
+// 每条公共链选编号最小的有效经由点。首条路径所在链无需再次拼接。
 auto buildQueue(const Query& query, const ShortestPathTree& forward,
                 const ShortestPathTree& reverse, std::vector<double>& via_costs) {
+    std::vector<bool> covered(via_costs.size(), false);
+    markEquivalent(query.tgt_node, forward, reverse, covered);
     std::vector<NodeWithCost> candidates;
     candidates.reserve(via_costs.size());
     for (size_t index = 0; index < via_costs.size(); ++index) {
@@ -22,6 +45,10 @@ auto buildQueue(const Query& query, const ShortestPathTree& forward,
         if (std::isfinite(total)) {
             via_costs[index] = total;
         }
+        if (covered[index]) {
+            continue;
+        }
+        markEquivalent(node, forward, reverse, covered);
         candidates.emplace_back(node, reverse.lowerBound(node, left));
     }
     return buildMinDHeap<NodeWithCost>(2, std::move(candidates));
