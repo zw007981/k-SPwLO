@@ -1,13 +1,16 @@
 #pragma once
 
-#include <limits>
+#include <range_tree.h>
+
+#include <algorithm>
+#include <cmath>
 #include <memory>
 #include <optional>
 #include <set>
 #include <stdexcept>
+#include <string>
+#include <utility>
 #include <vector>
-
-#include "range_tree.h"
 
 namespace custom_finder {
 // 用于2维平面中点的快速查找。
@@ -20,28 +23,22 @@ class NodeFinder {
 
 public:
     // 使用允许的误差epsilon构造NodeFinder。
-    explicit NodeFinder(double epsilon)
-        : epsilon_(epsilon)
-    {
-    }
+    explicit NodeFinder(double epsilon) : epsilon_(epsilon) {}
     // 使用默认值构造NodeFinder。
     explicit NodeFinder() = default;
-
     // 记录编号为id的node节点（注意如id重复会抛出异常）。
-    void addNode(NodeID id, const TNode& node)
-    {
+    void addNode(NodeID id, const TNode& node) {
         if (ids_.find(id) != ids_.end()) {
             throw std::invalid_argument("Node " + std::to_string(id) + " already exists!");
         } else {
             ids_.insert(id);
         }
-        auto rng_tree_pt = RngTreePt({ node.x(), node.y() }, id);
+        auto rng_tree_pt = RngTreePt({node.x(), node.y()}, id);
         rng_tree_pts_.push_back(std::move(rng_tree_pt));
         is_rng_tree_build_ = false;
     }
     // 添加完所有节点后构建range tree。
-    void buildRangeTree()
-    {
+    void buildRangeTree() {
         if (rng_tree_pts_.empty()) {
             is_rng_tree_build_ = false;
         } else {
@@ -50,18 +47,16 @@ public:
         }
     }
     // 根据节点信息搜索节点id。
-    std::optional<NodeID> findNode(const TNode& node) const
-    {
+    std::optional<NodeID> findNode(const TNode& node) const {
         std::optional<NodeID> node_id = std::nullopt;
         if (is_rng_tree_build_) {
-            auto candidates = rng_tree_->pointsInRange(
-                { node.x() - epsilon_, node.y() - epsilon_ },
-                { node.x() + epsilon_, node.y() + epsilon_ },
-                { true, true }, { true, true });
+            auto candidates = rng_tree_->pointsInRange({node.x() - epsilon_, node.y() - epsilon_},
+                                                       {node.x() + epsilon_, node.y() + epsilon_},
+                                                       {true, true}, {true, true});
             auto size = candidates.size();
-            node_id = (size > 1) ? std::make_optional(findNearestPt(candidates, node).value())
-                                 : (size == 1) ? std::make_optional(candidates[0].value())
-                                               : std::nullopt;
+            node_id = (size > 1)    ? std::make_optional(FindNearestPoint(candidates, node).value())
+                      : (size == 1) ? std::make_optional(candidates[0].value())
+                                    : std::nullopt;
         }
         return node_id;
     }
@@ -72,26 +67,21 @@ public:
 
 protected:
     // 返回candidates中离node最近的节点（以Manhattan distance为准）。
-    static RngTreePt findNearestPt(const RngTreePts& candidates, const TNode& node)
-    {
-        double shortest_dist = std::numeric_limits<double>::max();
-        RngTreePt nearest_point;
-        for (const auto& point : candidates) {
-            double dist = std::abs(point.asVector()[0] - node.x())
-                + std::abs(point.asVector()[1] - node.y());
-            if (dist < shortest_dist) {
-                nearest_point = point;
-                shortest_dist = dist;
-            }
-        }
-        return nearest_point;
+    static const RngTreePt& FindNearestPoint(const RngTreePts& candidates, const TNode& node) {
+        const auto distance = [&](const RngTreePt& point) {
+            return std::abs(point.asVector()[0] - node.x()) +
+                   std::abs(point.asVector()[1] - node.y());
+        };
+        return *std::min_element(
+            candidates.begin(), candidates.end(),
+            [&](const auto& left, const auto& right) { return distance(left) < distance(right); });
     }
 
 protected:
     // x方向和y方向上允许的误差。
-    double epsilon_ { 0.001 };
+    double epsilon_{0.001};
     // Range tree是否已经构造完成。
-    bool is_rng_tree_build_ { false };
+    bool is_rng_tree_build_{false};
     // 存储的节点的id。
     std::set<NodeID> ids_;
     // 存储的节点。

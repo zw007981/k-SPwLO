@@ -1,23 +1,24 @@
 #pragma once
 
 #include <algorithm>
+#include <boost/functional/hash.hpp>
 #include <deque>
-#include <map>
-#include <numeric>
 #include <optional>
 #include <stdexcept>
 #include <string>
-
-#include <boost/functional/hash.hpp>
+#include <tuple>
+#include <unordered_map>
+#include <unordered_set>
 
 #include "../map/map_interface.h"
 #include "constants.h"
-#include "logger/easylogging++.h"
 
-namespace k_SPwLO {
+namespace k_spwlo {
 // 机器人路径数据结构，注意默认所有路径均为loopless。
 struct Path {
-    explicit Path(const std::deque<NodeID>& _nodes, const MapInterface& map);
+    // 在当前地图上依次校验节点和边。
+    explicit Path(const std::deque<NodeID>& nodes, const MapInterface& map);
+    // 空路径表示不可达。
     Path() = default;
     // 得到路径中点的数量。
     size_t size() const { return nodes_.size(); }
@@ -37,45 +38,35 @@ struct Path {
     void emplaceBack(NodeID node_id, const MapInterface& map);
     // 尝试将编号为node id的点加入路径末尾生成一条新的路径。
     std::optional<Path> emplaceBackToGenerateNewPath(NodeID node_id, const MapInterface& map) const;
-    // 与另一条路径拼接，要求这条路径的终点与another的起点相同否则抛出异常。
+    // 拼接另一条路径，公共端点只保留一次。
     void append(const Path& another, const MapInterface& map);
-    // 设置这条路径的heuristic cost，不得小于自身的cost。
-    void setHeuristicCost(double _heuristic_cost);
+    // 设置估计代价，不允许低于真实代价。
+    void setHeuristicCost(double estimate);
+    // 按候选行进顺序累加与已选路径共有的边权。
+    double sharedWeight(const Path& accepted) const;
     // 计算与另一条曲线的相似度Sim(this, another)。
     double getSimilarity(const Path& another) const;
-    // Check whether this < P_LO another(Lemma2).
+    // 仅比较代价与共享权重，末端由调用者检查。
     bool lessThanPLO(const Path& another, const std::vector<Path>& solution) const;
     // 比较两条路径的路径点是否相等。
-    bool operator==(const Path& rhs) const
-    {
-        return nodes_ == rhs.nodes_;
-    }
+    bool operator==(const Path& rhs) const { return nodes_ == rhs.nodes_; }
     // 以路径的cost作为标准比较一条路径是否小于另一条。
-    bool operator<(const Path& rhs) const
-    {
-        if (fabs(heuristic_cost_ - rhs.heuristic_cost_) > DOUBLE_EPS) {
-            return heuristic_cost_ < rhs.heuristic_cost_;
-        } else {
-            return nodes_ < rhs.nodes_;
-        }
+    bool operator<(const Path& rhs) const {
+        return std::tie(heuristic_cost_, nodes_) < std::tie(rhs.heuristic_cost_, rhs.nodes_);
     }
     // 以路径的cost作为标准比较一条路径是否大于另一条。
-    bool operator>(const Path& rhs) const
-    {
-        if (fabs(heuristic_cost_ - rhs.heuristic_cost_) > DOUBLE_EPS) {
-            return heuristic_cost_ > rhs.heuristic_cost_;
-        } else {
-            return nodes_ > rhs.nodes_;
-        }
-    }
-
+    bool operator>(const Path& rhs) const { return rhs < *this; }
     // 此路径中包含的路径点。
     std::deque<NodeID> nodes_;
-    // 从此路径中的边到这些边权重的映射，一般edge_to_wgt_.size() == nodes_.size() - 1。
-    std::map<EdgeID, double> edge_to_wgt_;
+    // 有向边权索引，与节点序列同步更新。
+    std::unordered_map<EdgeID, double, boost::hash<EdgeID>> edge_to_wgt_;
     // 机器人经过此路径的cost。
-    double cost_ { 0.0 };
-    // 预估机器人经过此路径最终到达终点的代价，不特殊设置的情况下与cost相同。
-    double heuristic_cost_ { 0.0 };
+    double cost_{0.0};
+    // 估计最终路径代价，默认为当前真实代价。
+    double heuristic_cost_{0.0};
+
+protected:
+    // 记录已经通过的节点，追加和经由点拼接时常数期望查重。
+    std::unordered_set<NodeID> visited_;
 };
 }

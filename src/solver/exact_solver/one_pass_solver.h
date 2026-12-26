@@ -1,39 +1,14 @@
 #pragma once
 
-#include "../../container/heap.hpp"
-#include "../a_star_solver.h"
 #include "../base_solver.h"
 
-namespace k_SPwLO {
-// 基于OnePass算法的求解器。
+namespace k_spwlo {
 class OnePassSolver : public BaseSolver {
 public:
-    explicit OnePassSolver(const MapInterface& _map, bool _use_heuristic_cost = true)
-        : map(_map)
-        , use_heuristic_cost(_use_heuristic_cost)
-    {
-        this->typ_ = SolverType::ONE_PASS;
-        LOG(INFO) << "基于OnePass算法的求解器初始化完成。";
-    }
-    // 基于OnePassPlus算法寻找至多k条起始于src id，终止于dst id且互相之间相似度小于theta的路径。
-    std::vector<Path> findKShortestPaths(NodeID src_id, NodeID dst_id, int k, double theta) override;
-
-private:
-    // 尝试找到一条与solution中路径的相似度小于theta的路径，如果能找到则将其加入solution中。
-    void tryToAddAlternativePath(NodeID src_id, NodeID dst_id, double theta, std::vector<Path>& solution);
-    // 检查new path是否符合Lemma1，即与已有solution的相似度必须小于theta。
-    bool checkLemma1(const Path& new_path, const std::vector<Path>& solution, double theta) const;
-    // 检查new path是否符合Lemma2，即存在p_c < new_path。
-    bool checkLemma2(const Path& new_path, const std::vector<Path>& solution) const;
-
-private:
-    // 从queue中抛出最短的路径时是否使用heuristic cost代替cost。
-    bool use_heuristic_cost { true };
-    // 用于规划路径的地图。
-    const MapInterface& map;
-    // 用于存储路径的min-priority queue。
-    DAryHeap<Path> queue;
-    // 因为违法Lemma 1而被剪枝的路径。
-    std::set<Path> paths_pruned_by_lemma1;
+    // 默认枚举全部前缀。
+    explicit OnePassSolver(const MapInterface& map)
+        : BaseSolver(map, SolverType::ONE_PASS) {}
+    // 返回满足查询约束的路径，耗尽时允许少于请求数量。
+    Solution findKShortestPaths(const Query& query) override;
 };
 }

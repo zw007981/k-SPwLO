@@ -1,118 +1,20 @@
 #include "one_pass_solver.h"
 
-using k_SPwLO::OnePassSolver;
+#include "../search_label.h"
 
-std::vector<k_SPwLO::Path> OnePassSolver::findKShortestPaths(NodeID src_id, NodeID dst_id, int k, double theta)
-{
-    checkInput(src_id, dst_id, k, theta, this->map);
-    printInputInfo(src_id, dst_id, k, theta, this->map);
-    std::vector<Path> solution;
-    Path shortest_path = Path { AStarSolver::findPath(src_id, dst_id, this->map), map };
-    if (shortest_path.empty()) {
-        LOG(WARNING) << "Can not find path from " << this->map.getNodeInfo(src_id)
-                     << " to " << this->map.getNodeInfo(dst_id) << "!";
-        return solution;
-    } else if (k == 1) {
-        solution.emplace_back(shortest_path);
+namespace k_spwlo {
+Solution OnePassSolver::findKShortestPaths(const Query& query) {
+    auto solution = initial(query);
+    if (solution.empty() || query.k == 1 || query.src_node == query.tgt_node) {
         return solution;
     }
-    // Line#1: P_LO <- {shortest path p_0(s->t)}.
-    solution.emplace_back(shortest_path);
-    // Line#2: initialize min-priority queue Q with <s, empty>.
-    this->queue = buildMinDHeap<Path>(2, std::vector<Path>({ Path(std::deque<NodeID> { src_id }, this->map) }));
-    // Line#4: while P_LO contains less than k paths and Q not empty.
-    while (solution.size() < k && !this->queue.empty()) {
-        tryToAddAlternativePath(src_id, dst_id, theta, solution);
+    // 保留每条可行简单前缀，不做同末端支配。
+    PrefixSearch search(map_, query, solution, stats_, false);
+    while (solution.size() < static_cast<size_t>(query.k)) {
+        if (!search.next()) {
+            break;
+        }
     }
     return solution;
 }
-
-void OnePassSolver::tryToAddAlternativePath(NodeID src_id, NodeID dst_id, double theta, std::vector<Path>& solution)
-{
-    // Line#5: <n, p_n> <- Q.pop().
-    Path current_path = this->queue.popAndReturn();
-    // Line#6: if n = t then.
-    if (current_path.back() == dst_id) {
-        // Line#7: update result set.
-        solution.emplace_back(current_path);
-        // Line#8: foreach label <n', l(p_n')> in Q do.
-        auto new_queue = createEmptyMinDHeap<Path>();
-        for (const auto& sub_path : this->queue.getAll()) {
-            // Line#9: if Sim(p_n', p_i) > theta for any p_i in P_LO then.
-            bool is_similarity_valid = false;
-            for (const auto& path : solution) {
-                if (sub_path.getSimilarity(path) < theta) {
-                    is_similarity_valid = true;
-                }
-            }
-            // Line#10: Remove <n', l(p_n')> from Q.
-            if (!is_similarity_valid) {
-                this->paths_pruned_by_lemma1.insert(sub_path);
-            } else {
-                new_queue.push(sub_path);
-            }
-        }
-        this->queue = std::move(new_queue);
-    } else {
-        // Line#12: foreach outgoing edge (n, n_c) in E do.
-        for (const auto n_c : map.getOutNodes(current_path.back())) {
-            // Line#13: expand path p_c.
-            std::optional<Path> p_c = current_path.emplaceBackToGenerateNewPath(n_c, this->map);
-            if (p_c.has_value() == false) {
-                continue;
-            }
-            Path new_path = p_c.value();
-            // 如果这条路径之前已经因为Lemma 1而被剪枝显然此时也不合法。
-            if (this->paths_pruned_by_lemma1.count(new_path) == 1) {
-                continue;
-            } else if (checkLemma1(new_path, solution, theta) == false) {
-                // Line#15: pruned by Lemma 1.
-                this->paths_pruned_by_lemma1.insert(new_path);
-                continue;
-            } else if (checkLemma2(new_path, solution) == false) {
-                // Line#17: pruned by Lemma 2.
-                continue;
-            } else {
-                // Line#19: remove from Q all p_c < P_LO p_c'.
-                auto new_queue = createEmptyMinDHeap<Path>();
-                for (const auto& prev_path : this->queue.getAll()) {
-                    if (new_path.back() == prev_path.back() && new_path.lessThanPLO(prev_path, solution)) {
-                        continue;
-                    } else {
-                        new_queue.push(prev_path);
-                    }
-                }
-                this->queue = std::move(new_queue);
-                // 将路径cost加上到终点的heuristic distance作为heuristic cost以加快搜索。
-                if (this->use_heuristic_cost) {
-                    double heuristic_dist = this->map.estHeuristicCost(new_path.back(), dst_id);
-                    new_path.setHeuristicCost(new_path.cost_ + heuristic_dist);
-                }
-                // Line#20: Q.push(<n_c, p_c>).
-                this->queue.push(new_path);
-            }
-        }
-    }
-}
-
-bool OnePassSolver::checkLemma1(const Path& new_path, const std::vector<Path>& solution, double theta) const
-{
-    for (const auto& previous_path : solution) {
-        if (new_path.getSimilarity(previous_path) >= theta) {
-            return false;
-        }
-    }
-    return true;
-}
-
-bool OnePassSolver::checkLemma2(const Path& new_path, const std::vector<Path>& solution) const
-{
-    for (const auto& p_c : this->queue.getAll()) {
-        if (new_path.back() == p_c.back()) {
-            if (p_c.lessThanPLO(new_path, solution) == true) {
-                return false;
-            }
-        }
-    }
-    return true;
 }

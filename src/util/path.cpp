@@ -1,40 +1,17 @@
 #include "path.h"
 
-using k_SPwLO::Path;
-
-Path::Path(const std::deque<NodeID>& _nodes, const MapInterface& map)
-{
-    for (size_t i = 0; i < _nodes.size(); i++) {
-        nodes_.emplace_back(_nodes.at(i));
-        if (i < _nodes.size() - 1) {
-            if (!map.isEdgeExist(_nodes.at(i), _nodes.at(i + 1))) {
-                LOG(ERROR) << "Edge " << map.getNodeInfo(_nodes.at(i)) << "-->"
-                           << map.getNodeInfo(_nodes.at(i + 1)) << " doesn't exist!!!";
-                throw std::invalid_argument("Edge doesn't exist!!!");
-            } else {
-                auto edge = std::make_pair(_nodes.at(i), _nodes.at(i + 1));
-                if (edge_to_wgt_.count(edge) == 1) {
-                    LOG(ERROR) << "Path must be loopless, but there is a duplicate edge" << map.getNodeInfo(edge.first)
-                               << "-->" << map.getNodeInfo(edge.second) << "!!!";
-                    throw std::invalid_argument("Duplicate edge found!!!");
-                } else {
-                    double wgt_of_edge = map.getEdgeCost(_nodes.at(i), _nodes.at(i + 1));
-                    edge_to_wgt_[edge] = wgt_of_edge;
-                    cost_ += wgt_of_edge;
-                }
-            }
-        }
+namespace k_spwlo {
+Path::Path(const std::deque<NodeID>& nodes, const MapInterface& map) {
+    edge_to_wgt_.reserve(nodes.size());
+    visited_.reserve(nodes.size());
+    for (auto node : nodes) {
+        emplaceBack(node, map);
     }
-    heuristic_cost_ = cost_;
 }
 
-k_SPwLO::NodeID Path::back() const
-{
-    return (this->empty()) ? -1 : nodes_.back();
-}
+k_spwlo::NodeID Path::back() const { return (this->empty()) ? -1 : nodes_.back(); }
 
-std::string Path::getInfoOfPath(const MapInterface& map) const
-{
+std::string Path::getInfoOfPath(const MapInterface& map) const {
     std::ostringstream info_of_path;
     info_of_path << "Path info: cost = " << cost_ << ", details = ";
     bool is_first_element = true;
@@ -49,107 +26,84 @@ std::string Path::getInfoOfPath(const MapInterface& map) const
     return info_of_path.str();
 }
 
-bool Path::containsNode(NodeID node) const
-{
-    return std::find(nodes_.begin(), nodes_.end(), node) != nodes_.end();
-}
+bool Path::containsNode(NodeID node) const { return visited_.count(node) != 0; }
 
-bool Path::containsEdge(const EdgeID& edge) const
-{
+bool Path::containsEdge(const EdgeID& edge) const {
     return edge_to_wgt_.find(edge) != edge_to_wgt_.end();
 }
 
-void Path::emplaceBack(NodeID node_id, const MapInterface& map)
-{
-    if (this->size() == 0) {
-        nodes_.emplace_back(node_id);
-        edge_to_wgt_.clear();
-        cost_ = 0.0;
-        heuristic_cost_ = 0.0;
-    } else if (this->containsNode(node_id) == true) {
-        LOG(ERROR) << "Path is supposed to be loopless, but try to add a node " << map.getNodeInfo(node_id)
-                   << " to path( " << this->getInfoOfPath(map) << ")!!!";
-        throw std::invalid_argument("Path is supposed to be loopless!!!");
-    } else {
-        if (!map.isEdgeExist(nodes_.back(), node_id)) {
-            LOG(ERROR) << "Edge " << map.getNodeInfo(nodes_.back()) << "-->"
-                       << map.getNodeInfo(node_id) << " doesn't exist!!!";
-            throw std::invalid_argument("Edge doesn't exist!!!");
-        } else {
-            double wgt_of_edge = map.getEdgeCost(nodes_.back(), node_id);
-            edge_to_wgt_[std::make_pair(nodes_.back(), node_id)] = wgt_of_edge;
-            cost_ += wgt_of_edge;
-            heuristic_cost_ = cost_;
-            nodes_.emplace_back(node_id);
+void Path::emplaceBack(NodeID node_id, const MapInterface& map) {
+    if (!map.isNodeAvailable(node_id) || containsNode(node_id)) {
+        throw std::invalid_argument("路径节点无效或重复");
+    }
+    if (!empty()) {
+        const auto from = back();
+        if (!map.isEdgeAvailable(from, node_id)) {
+            throw std::invalid_argument("路径边不可通行");
         }
+        const double weight = map.getEdgeCost(from, node_id);
+        if (!std::isfinite(cost_ + weight)) {
+            throw std::overflow_error("路径代价溢出");
+        }
+        edge_to_wgt_.emplace(EdgeID{from, node_id}, weight);
+        cost_ += weight;
     }
+    nodes_.emplace_back(node_id);
+    visited_.emplace(node_id);
+    heuristic_cost_ = cost_;
 }
 
-std::optional<Path> Path::emplaceBackToGenerateNewPath(NodeID node_id, const MapInterface& map) const
-{
-    Path new_path(*this);
-    try {
-        new_path.emplaceBack(node_id, map);
-    } catch (const std::exception& e) {
-        return std::optional<Path>();
+std::optional<Path> Path::emplaceBackToGenerateNewPath(NodeID node_id,
+                                                       const MapInterface& map) const {
+    if (!map.isNodeAvailable(node_id) || containsNode(node_id) ||
+        (!empty() && !map.isEdgeAvailable(back(), node_id))) {
+        return std::nullopt;
     }
-    return std::make_optional(new_path);
+    Path result(*this);
+    result.emplaceBack(node_id, map);
+    return result;
 }
 
-void Path::append(const Path& another, const MapInterface& map)
-{
+void Path::append(const Path& another, const MapInterface& map) {
     if (another.empty()) {
         return;
     }
-    if (!this->empty()) {
-        if (*this->nodes_.rbegin() != *another.nodes_.begin()) {
-            LOG(ERROR) << "The last node of first path " << map.getNodeInfo(*this->nodes_.rbegin())
-                       << " must be as same as the first node of second path "
-                       << map.getNodeInfo(*another.nodes_.begin()) << "!!!";
-            throw std::invalid_argument("Nodes must be the same!!!");
-        }
-        for (size_t i = 0; i < another.nodes_.size() - 1; i++) {
-            this->emplaceBack(another.nodes_.at(i + 1), map);
-        }
-    } else {
-        *this = Path(another);
+    if (!empty() && back() != another.nodes_.front()) {
+        throw std::invalid_argument("拼接端点不一致");
     }
+    // 先校验完整序列，避免末尾出现环时破坏原路径。
+    auto combined = nodes_;
+    combined.insert(combined.end(), another.nodes_.begin() + (empty() ? 0 : 1),
+                    another.nodes_.end());
+    *this = Path(combined, map);
 }
 
-void Path::setHeuristicCost(double _heuristic_cost)
-{
-    if (_heuristic_cost > cost_) {
-        heuristic_cost_ = _heuristic_cost;
+void Path::setHeuristicCost(double estimate) {
+    if (!std::isfinite(estimate) || estimate < cost_) {
+        throw std::invalid_argument("估计代价无效");
     }
+    heuristic_cost_ = estimate;
 }
 
-double Path::getSimilarity(const Path& another) const
-{
-    if (another.getCost() < 0.001) {
-        LOG(WARNING) << "The cost of a path must be positive, but now it's "
-                     << another.getCost() << "!";
-        return -1.0;
-    } else {
-        double overlap = 0.0;
-        for (const auto& [edge, weight] : edge_to_wgt_) {
-            if (another.containsEdge(edge)) {
-                overlap += weight;
-            }
+double Path::sharedWeight(const Path& accepted) const {
+    double shared = 0;
+    for (size_t index = 1; index < size(); ++index) {
+        const EdgeID edge{nodes_[index - 1], nodes_[index]};
+        if (accepted.containsEdge(edge)) {
+            shared += edge_to_wgt_.at(edge);
         }
-        return overlap / another.getCost();
     }
+    return shared;
 }
 
-bool Path::lessThanPLO(const Path& another, const std::vector<Path>& solution) const
-{
-    // l_this < l_another and for any p in solution, Sim(this,p) <= Sim(another,p).
-    if (cost_ < another.getCost()) {
-        for (const auto& p : solution) {
-            if (getSimilarity(p) > another.getSimilarity(p)) {
-                return false;
-            }
-        }
-        return true;
-    }
-    return false;
+double Path::getSimilarity(const Path& another) const {
+    return another.cost_ > 0 ? sharedWeight(another) / another.cost_ : -1;
+}
+
+bool Path::lessThanPLO(const Path& another, const std::vector<Path>& solution) const {
+    return cost_ < another.cost_ &&
+           std::all_of(solution.begin(), solution.end(), [&](const Path& path) {
+               return sharedWeight(path) <= another.sharedWeight(path);
+           });
+}
 }

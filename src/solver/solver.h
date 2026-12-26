@@ -3,34 +3,31 @@
 #include <memory>
 #include <string>
 
-#include "../map/map.h"
-#include "../util/json.hpp"
-#include "../util/logger/easylogging++.h"
 #include "base_solver.h"
-#include "exact_solver/multi_pass_solver.h"
-#include "exact_solver/one_pass_solver.h"
-#include "heuristic_solver/SVP_plus_solver.h"
 
-namespace k_SPwLO {
+namespace k_spwlo {
+// 将配置解析、算法选择和输出分开，便于同图对照。
 class Solver {
 public:
-    // 利用配置文件初始化求解器。
-    Solver(const std::string& config_file_path = "../data/config.json");
-    // 运行求解器求解。
+    // 使用随项目提供的配置。
+    Solver();
+    // 地图路径相对配置目录。
+    explicit Solver(const std::string& config_file_path);
+    // 根据配置名称构造求解器，调用者保证地图存活。
+    static std::unique_ptr<BaseSolver> Create(const std::string& name, const MapInterface& map);
+    // 返回实际构造的算法类型。
+    SolverType getSolverType() const { return solver_->getSolverType(); }
+    // 执行配置的查询并返回结果。
+    Solution solve() { return solver_->findKShortestPaths(query_); }
+    // 执行查询并记录节点序列、代价。
     void runSolver();
 
-private:
-    // 路径规划时使用的地图。
-    std::unique_ptr<MapInterface> map_;
-    // 使用的k_SPwLO求解器。
+protected:
+    // 地图必须比引用它的求解器活得更久。
+    MapPtr map_;
+    // 当前配置唯一选中的算法。
     std::unique_ptr<BaseSolver> solver_;
-    // 起点坐标。
-    NodeID src_node_ { -1 };
-    // 终点坐标。
-    NodeID tgt_node_ { -1 };
-    // 希望求解的路径的数量。
-    int k_ { -1 };
-    // The similarity threshold.
-    double theta_ { 0.0 };
+    // 解析后保留查询以支持重跑。
+    Query query_{0, 0, 1, 1};
 };
 }

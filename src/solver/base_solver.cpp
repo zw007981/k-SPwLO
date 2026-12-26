@@ -1,43 +1,47 @@
 #include "base_solver.h"
 
-using k_SPwLO::BaseSolver;
+#include "a_star_solver.h"
 
-void BaseSolver::checkInput(const Query& query, const MapInterface& map)
-{
-    if (!map.isNodeExist(query.src_node)) {
-        LOG(ERROR) << "Source node = " << query.src_node << " is invalid!!!";
-        throw std::invalid_argument("Source node invalid!!!");
+namespace k_spwlo {
+void BaseSolver::CheckInput(const Query& query, const MapInterface& map) {
+    if (!map.isNodeAvailable(query.src_node) || !map.isNodeAvailable(query.tgt_node)) {
+        throw std::invalid_argument("查询端点不存在或已移除");
     }
-    if (!map.isNodeExist(query.tgt_node)) {
-        LOG(ERROR) << "Target node = " << query.tgt_node << " is invalid!!!";
-        throw std::invalid_argument("Target node invalid!!!");
-    }
-    if (query.k <= 0) {
-        LOG(ERROR) << "K = " << query.k << " is invalid!!!";
-        throw std::invalid_argument("K invalid!!!");
-    }
-    if (query.theta <= 0.0) {
-        LOG(ERROR) << "Theta = " << query.theta << " must be larger than 0.0!!!";
-        throw std::invalid_argument("Theta invalid!!!");
+    if (query.k < 1 || !(query.theta > 0 && query.theta <= 1)) {
+        throw std::invalid_argument("要求 k 为正整数且阈值属于 (0,1]");
     }
 }
 
-bool BaseSolver::checkLemma2(const Path& path, const Solution& solution, double theta)
-{
-    for (const auto& p_i : solution) {
-        if (!BaseSolver::checkLemma2(path, p_i, theta)) {
-            return false;
-        }
+void BaseSolver::begin(const Query& query) {
+    stats_ = {};
+    CheckInput(query, map_);
+}
+
+Solution BaseSolver::initial(const Query& query) {
+    begin(query);
+    if (query.src_node == query.tgt_node) {
+        return {Path({query.src_node}, map_)};
     }
-    return true;
+    ++stats_.global_searches;
+    auto nodes = AStarSolver::FindPath(query.src_node, query.tgt_node, map_);
+    Solution result;
+    if (!nodes.empty()) {
+        result.reserve(std::min<size_t>(query.k, map_.getNumNodes()));
+        result.emplace_back(nodes, map_);
+    }
+    return result;
 }
 
-bool BaseSolver::checkLemma2(const Path& path, const Path& newly_rec_path, double theta)
-{
-    return path.getSimilarity(newly_rec_path) < theta;
+bool BaseSolver::Accepts(const Path& path, const Solution& solution, double theta) {
+    return std::all_of(solution.begin(), solution.end(),
+                       [&](const Path& accepted) { return Accepts(path, accepted, theta); });
 }
 
-bool BaseSolver::checkLemma3(const Path& lhs, const Path& rhs, const Solution& solution)
-{
-    return lhs.lessThanPLO(rhs, solution);
+bool BaseSolver::Accepts(const Path& path, const Path& accepted, double theta) {
+    return WithinLimit(path.sharedWeight(accepted), accepted.getCost(), theta);
+}
+
+bool BaseSolver::Dominates(const Path& left, const Path& right, const Solution& solution) {
+    return left.back() == right.back() && left.lessThanPLO(right, solution);
+}
 }

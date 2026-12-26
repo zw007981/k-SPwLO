@@ -1,86 +1,143 @@
 #pragma once
 
-#include <float.h>
-#include <iomanip>
+#include <boost/multiprecision/cpp_bin_float.hpp>
+#include <cmath>
+#include <limits>
+#include <set>
 
-#include "../src/map/map_interface.h"
-#include "../src/solver/a_star_solver.h"
 #include "../src/solver/base_solver.h"
-#include "../src/util/constants.h"
-#include "../src/util/logger/easylogging++.h"
-#include "../src/util/path.h"
 
-namespace k_SPwLO {
+namespace k_spwlo::test_graph {
+// 参考路径只依赖节点顺序和原始边表。
+struct Route {
+    // 候选行进方向的节点。
+    std::deque<NodeID> nodes;
+    // 每一步的独立边权。
+    std::vector<double> weights;
+    // 路径总长。
+    double length = 0;
+};
+// 从候选顺序逐边匹配已选序列，独立于生产索引。
+inline bool eligible(const Route& route, const Solution& chosen, double theta) {
+    for (const auto& path : chosen) {
+        if (route.nodes == path.nodes_) {
+            return false;
+        }
+        double shared = 0;
+        for (size_t step = 0; step < route.weights.size(); ++step) {
+            const auto& nodes = route.nodes;
+            if (std::search(path.nodes_.begin(), path.nodes_.end(), nodes.begin() + step,
+                            nodes.begin() + step + 2) != path.nodes_.end()) {
+                shared += route.weights[step];
+            }
+        }
+        // 113 位有效精度足够保留两个 53 位有效数的精确乘积。
+        using Wide = boost::multiprecision::cpp_bin_float_quad;
+        if (path.cost_ <= 0 || Wide(shared) >= Wide(theta) * Wide(path.cost_)) {
+            return false;
+        }
+    }
+    return true;
+}
+// 空解只按可通行邻接判断，边权求和溢出不影响连通性。
+inline bool reachable(const MapInterface& map, NodeID source, NodeID target) {
+    std::vector<bool> seen(map.getNumNodes(), false);
+    std::vector<NodeID> pending;
+    pending.reserve(seen.size());
+    seen.at(source) = true;
+    pending.emplace_back(source);
+    for (size_t index = 0; index < pending.size(); ++index) {
+        if (pending[index] == target) {
+            return true;
+        }
+        for (auto next : map.getOutNodes(pending[index])) {
+            if (!seen.at(next)) {
+                seen[next] = true;
+                pending.emplace_back(next);
+            }
+        }
+    }
+    return false;
+}
+// 用朴素 Bellman-Ford 校验非空解的首条距离。
+inline double distance(const MapInterface& map, NodeID source, NodeID target) {
+    std::vector<double> best(map.getNumNodes(), std::numeric_limits<double>::infinity());
+    best.at(source) = 0;
+    for (size_t pass = 1; pass < best.size(); ++pass) {
+        bool changed = false;
+        for (size_t node = 0; node < best.size(); ++node) {
+            if (!std::isfinite(best[node])) {
+                continue;
+            }
+            for (auto next : map.getOutNodes(node)) {
+                const auto length = best[node] + map.getEdgeCost(node, next);
+                if (length < best[next]) {
+                    best[next] = length;
+                    changed = true;
+                }
+            }
+        }
+        if (!changed) {
+            break;
+        }
+    }
+    return best[target];
+}
+}
+
+namespace k_spwlo {
+// 公共契约不要求近似算法穷尽所有路径。
 class CheckSolution {
 public:
-    // 检查sol是否合法：1)起始/目标点与query相同；2）路径中的边在地图中存在；
-    // 3）路径之间相似度小于theta；4）最短路径的长度与最优路径的相等。
-    static bool isSolutionValid(const Query& query, const Solution& sol, const MapInterface& map)
-    {
-        auto optimal_path = Path { AStarSolver::findPath(query.src_node, query.tgt_node, map), map };
-        // =================================================================若A*求解器无解则不应该找到任何路径。
-        if (optimal_path.empty() && !sol.empty()) {
-            LOG(ERROR) << "In this case, no path should be found!!!";
+    // 从地图重新核对查询结果的边、代价、顺序和阈值。
+    static bool IsSolutionValid(const Query& query, const Solution& solution,
+                                const MapInterface& map) {
+        if (query.k < 1 || solution.size() > static_cast<size_t>(query.k) ||
+            !(query.theta > 0 && query.theta <= 1) || !map.isNodeExist(query.src_node) ||
+            !map.isNodeExist(query.tgt_node) || map.isNodeRemoved(query.src_node) ||
+            map.isNodeRemoved(query.tgt_node)) {
             return false;
         }
-        double smallest_cost = DBL_MAX;
-        for (int i = 0; i < sol.size(); ++i) {
-            const auto& lhs = sol[i];
-            smallest_cost = std::min(lhs.getCost(), smallest_cost);
-            // =================================================================路径不能为空。
-            if (lhs.empty()) {
-                LOG(ERROR) << "Path is empty!!!";
-                return false;
-            }
-            // =================================================================起始/目标点与query相同。
-            if (lhs.nodes_.front() != query.src_node || lhs.nodes_.back() != query.tgt_node) {
-                LOG(ERROR) << lhs.getInfoOfPath(map) << " does not match query: " << query.getInfoInStr(map) << "!!!";
-                return false;
-            }
-            // =================================================================每条边都必须合法。
-            const auto lhs_edges = CheckSolution::getEdgesOfPath(lhs);
-            for (const auto& edge : lhs_edges) {
-                if (!map.isEdgeExist(edge.first, edge.second)) {
-                    LOG(ERROR) << "Edge of path " << lhs.getInfoOfPath(map) << ": " << map.getNodeInfo(edge.first)
-                               << "-->" << map.getNodeInfo(edge.second) << " does not exist!!!";
-                    return false;
-                }
-            }
-            for (int j = i + 1; j < sol.size(); ++j) {
-                const auto& rhs = sol[j];
-                // =================================================================相似度必须小于theta。
-                double overlap = 0.0;
-                for (const auto& edge : lhs_edges) {
-                    if (rhs.containsEdge(edge)) {
-                        overlap += map.getEdgeCost(edge.first, edge.second);
-                    }
-                }
-                double similarity = overlap / std::max(std::min(lhs.getCost(), rhs.getCost()), DOUBLE_EPS);
-                if (similarity >= query.theta + DOUBLE_EPS) {
-                    LOG(ERROR) << "Similarity between " << rhs.getInfoOfPath(map) << " and " << lhs.getInfoOfPath(map)
-                               << std::setprecision(3) << " is " << similarity << " exceeds " << query.theta << "!!!";
-                    return false;
-                }
-            }
+        if (solution.empty()) {
+            return !test_graph::reachable(map, query.src_node, query.tgt_node);
         }
-        // =================================================================最短路径的长度与最优路径的相等。
-        if (smallest_cost > optimal_path.getCost() - 0.001) {
-            LOG(ERROR) << "Smallest cost of paths in solution exceeds " << optimal_path.getCost() << "!!!";
+        const double shortest = test_graph::distance(map, query.src_node, query.tgt_node);
+        if (solution.front().cost_ != shortest) {
             return false;
+        }
+        Solution chosen;
+        chosen.reserve(solution.size());
+        for (const auto& path : solution) {
+            if (!std::isfinite(path.cost_) || path.empty() ||
+                path.nodes_.front() != query.src_node || path.back() != query.tgt_node ||
+                path.edge_to_wgt_.size() != path.size() - 1 ||
+                std::set<NodeID>(path.nodes_.begin(), path.nodes_.end()).size() != path.size() ||
+                (!chosen.empty() && chosen.back().cost_ > path.cost_)) {
+                return false;
+            }
+            test_graph::Route route{path.nodes_, {}};
+            route.weights.reserve(path.size() - 1);
+            for (size_t step = 1; step < path.size(); ++step) {
+                const auto from = path.nodes_[step - 1];
+                const auto to = path.nodes_[step];
+                if (!map.isEdgeExist(from, to) || map.isEdgeRemoved(from, to) ||
+                    map.isNodeRemoved(from) || map.isNodeRemoved(to)) {
+                    return false;
+                }
+                const double weight = map.getEdgeCost(from, to);
+                auto cached = path.edge_to_wgt_.find({from, to});
+                if (cached == path.edge_to_wgt_.end() || cached->second != weight) {
+                    return false;
+                }
+                route.weights.emplace_back(weight);
+                route.length += weight;
+            }
+            if (route.length != path.cost_ || !test_graph::eligible(route, chosen, query.theta)) {
+                return false;
+            }
+            chosen.emplace_back(path);
         }
         return true;
-    }
-
-protected:
-    // 按顺序读取path中的边。
-    static std::vector<EdgeID> getEdgesOfPath(const Path& path)
-    {
-        auto edges = std::vector<EdgeID>();
-        if (path.size() >= 2) {
-            for (int i = 0; i < path.size() - 1; ++i) {
-                edges.emplace_back(std::make_pair(path.nodes_[i], path.nodes_[i + 1]));
-            }
-        }
     }
 };
 }

@@ -1,16 +1,24 @@
 #pragma once
 
-#include "../util/logger/easylogging++.h"
+#include <easylogging++.h>
+
+#include <boost/functional/hash.hpp>
+#include <unordered_map>
+
 #include "map_interface.h"
 #include "node_finder/node_finder.hpp"
 
-namespace k_SPwLO {
+namespace k_spwlo {
 // 地图类。
 class Map : public MapInterface {
 public:
+    // 过滤视图借用本对象的图和集合。
     explicit Map()
-        : filtered_graph_(cpl_graph_, filtered_edges_, filtered_nodes_)
-        , node_finder_(0.001) {};
+        : filtered_graph_(cpl_graph_, filtered_edges_, filtered_nodes_), node_finder_(0.001){};
+    // 禁止移动悬空视图。
+    Map(Map&&) = delete;
+    // 禁止复制引用旧图的视图。
+    Map(const Map&) = delete;
     // 从文件filename中读取地图信息。
     void loadMapFromFile(const std::string& filename) override;
     // 返回图中共有多少个点。
@@ -53,12 +61,16 @@ protected:
 protected:
     // 完整地图。
     TopoGraph cpl_graph_;
-    // 移除了部分点和边的地图，主要用于路径规划。
-    FilteredGraph filtered_graph_;
+    // 端点对直接定位原图边，过滤状态和邻接顺序仍由原图维护。
+    std::unordered_map<EdgeID, EdgeInfo, boost::hash<EdgeID>> edge_index_;
     // 移除的点。
     boost::unordered_set<NodeInfo> filtered_nodes_;
     // 移除的边。
     boost::unordered_set<EdgeInfo> filtered_edges_;
+    // 依赖前面已构造的过滤集合，不允许浅移动。
+    FilteredGraph filtered_graph_;
+    // 任意一条边不满足曼哈顿下界就退回零启发。
+    bool metric_ = true;
     // 用于寻找图中节点ID的NodeFinder。
     custom_finder::NodeFinder<Node> node_finder_;
 };

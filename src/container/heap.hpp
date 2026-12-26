@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <vector>
 
-namespace k_SPwLO {
+#include "../util/constants.h"
+
+namespace k_spwlo {
 // D叉堆(D-ary heap)数据结构。
 template <typename T>
 class DAryHeap {

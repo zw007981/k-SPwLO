@@ -5,7 +5,9 @@
 #include <unordered_map>
 #include <vector>
 
-namespace k_SPwLO {
+#include "../util/constants.h"
+
+namespace k_spwlo {
 enum class PriQueueTyp {
     MIN_PRI_QUEUE,
     MAX_PRI_QUEUE

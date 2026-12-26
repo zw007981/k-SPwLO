@@ -1,46 +1,37 @@
 #pragma once
 
-#include <map>
-#include <stdexcept>
-
-#include <boost/graph/dijkstra_shortest_paths.hpp>
-
-#include "../map/map_interface.h"
 #include "../solver/a_star_solver.h"
 #include "../util/path.h"
 
-namespace k_SPwLO {
-// Shortest path tree数据结构，有两种类型T_{s->n}, T_{n->t}。
+namespace k_spwlo {
+// 单次 Dijkstra 仅保存距离和链接，按需回溯。
 class ShortestPathTree {
 public:
-    ShortestPathTree() = default;
-    explicit ShortestPathTree(NodeID _root, bool _from_src, const MapInterface& _map)
-        : root(_root)
-        , from_src(_from_src)
-        , map(_map)
-    {
-        LOG(INFO) << "开始构建ShortestPathTree。";
-        buildShortestPathTree();
-        // 在大地图中构建过程可能较为耗时，添加日志记录消耗的时间方便后续排查问题。
-        LOG(INFO) << "ShortestPathTree构建完成。";
-    }
-    // 得到node对应的路径的cost，如那条路径不存在则返回-1。
-    double getCostOfNode(NodeID node_id) const;
-    // 得到node对应的路径，如果那条路径不存在则返回空。
-    Path getPathOfNode(NodeID node_id) const;
+    // 以指定节点为根，正向从源点出发，反向指向目标。
+    ShortestPathTree(NodeID root, bool forward, const MapInterface& map);
+    // 域须包含全部可行路径节点，下界仅适用于该域内的搜索。
+    // 估价模式仍按原图中能通往目标的可通行边确定。
+    ShortestPathTree(NodeID target, const MapInterface& map, const std::vector<bool>& domain);
+    // 返回原图行进顺序的距离，无路返回负一，溢出抛错。
+    double getCostOfNode(NodeID node) const;
+    // 是否存在可表示的树路径，便于跳过不可用的经由点。
+    bool hasFinitePath(NodeID node) const;
+    // 正向树返回前驱，反向树返回后继，无链接返回负一。
+    NodeID link(NodeID node) const;
+    // 返回建树时重算后缀的访问步数。
+    size_t suffixSteps() const { return tree_.suffix_steps; }
+    // 用有限非负前缀估价，非法编号或无路返回负一。
+    // 树路径溢出或无法证明前缀与后缀能精确相加时只取前缀。
+    double lowerBound(NodeID node, double prefix) const;
+    // 沿原图方向恢复路径，非法或不可达返回空。
+    Path getPathOfNode(NodeID node) const;
 
-private:
-    // 构建shortest path tree。
-    void buildShortestPathTree();
-
-private:
-    // 如果为true，构建T_{s->n}，如果为false，构建T_{n->t}。
-    bool from_src;
-    // 路径的起点s或终点t。
-    NodeID root;
-    // 用于求得路径的地图。
-    const MapInterface& map;
-    // 从节点n到从始于此节点到root的最短路径的映射。
-    std::map<NodeID, Path> n_to_path;
+protected:
+    // 建树期间及读取路径时使用相同的静态地图。
+    const MapInterface& map_;
+    // 回溯方向。
+    bool forward_;
+    // 一次全图搜索的结果。
+    ShortestPaths tree_;
 };
 }

@@ -2,26 +2,35 @@
 
 #include <random>
 
-#include "../src/map/map_interface.h"
 #include "../src/solver/base_solver.h"
 
-namespace k_SPwLO {
+namespace k_spwlo {
 class DatasetGenerator {
 public:
-    // 基于map随机生成k个query作为测试数据集，可在调用时指定随机种子。
-    static auto genDataset(size_t k, const MapInterface& map, int rand_seed = -1)
-    {
-        if (rand_seed > 0) {
-            std::srand(rand_seed);
-        } else {
-            std::srand((unsigned)time(NULL));
+    // 在可通行节点上按种子生成指定数量查询，零也可复现。
+    static std::vector<Query> GenDataset(size_t count, const MapInterface& map, unsigned seed = 0) {
+        std::vector<NodeID> nodes;
+        nodes.reserve(map.getNumNodes());
+        for (size_t node = 0; node < map.getNumNodes(); ++node) {
+            if (!map.isNodeRemoved(node)) {
+                nodes.emplace_back(node);
+            }
         }
-        auto dataset = std::vector<Query>();
-        for (size_t i = 0; i < k; i++) {
-            dataset.emplace_back(rand() % map.getNumNodes(), rand() % map.getNumNodes(),
-                rand() % 10 + 5, (rand() % 60 + 20) * 0.01);
+        if (nodes.empty() && count > 0) {
+            throw std::invalid_argument("没有可查询端点");
         }
-        return dataset;
+        std::mt19937 engine(seed);
+        std::vector<Query> queries;
+        queries.reserve(count);
+        for (size_t index = 0; index < count; ++index) {
+            std::uniform_int_distribution<size_t> pick(0, nodes.size() - 1);
+            const auto source = nodes[pick(engine)];
+            const auto target = nodes[pick(engine)];
+            const auto limit = std::uniform_int_distribution<int>(5, 14)(engine);
+            queries.emplace_back(source, target, limit,
+                                 std::uniform_int_distribution<int>(20, 79)(engine) * 0.01);
+        }
+        return queries;
     }
 };
 }

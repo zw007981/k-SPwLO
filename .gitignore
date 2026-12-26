@@ -2,11 +2,6 @@ build/
 log/
 __pycache__/
 .vscode/
+.github/
+output/
 *.log
-*.txt
-!CMakeLists.txt
-!data/map_example.txt
-*.png
-!data/map_example.png
-*.json
-!data/config.json
