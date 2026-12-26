@@ -36,9 +36,9 @@
 候选路径 $p'$ 能否加入已有集合 $P$，由它与每条 $p\in P$ 的共享边权决定：
 
 $$
-\operatorname{Sim}(p',p)=
+\mathrm{Sim}(p',p)=
 \frac{\displaystyle\sum_{(n_x,n_y)\in p'\cap p}w_{xy}}{\ell(p)}
-\tag{1}
+\qquad (1)
 $$
 
 $$
@@ -49,22 +49,22 @@ $$
 & p'\cap p\ \text{—— 两路径共享的有向边集合，而非共享节点集合；}\\
 & w_{xy}>0\ \text{—— 共享边 }(n_x,n_y)\text{ 的权重；}\\
 & \ell(p)>0\ \text{—— 已推荐路径的总边权；}\\
-& \operatorname{Sim}(p',p)\ \text{—— 标量重叠比，无量纲。}
+& \mathrm{Sim}(p',p)\ \text{—— 标量重叠比，无量纲。}
 \end{aligned}
 $$
 
-(a) 符号与维度由上表给出。(b) 式 (1) 是问题定义，不是从其他目标推导所得；它是有方向的比值，一般 $\operatorname{Sim}(p',p)\ne\operatorname{Sim}(p,p')$。(c) 它把“走已有路线的多少”变成可逐边累加、可在前缀上检查的量，是后续所有剪枝与接受判断的公共接口。(d) 得到候选路径后，先由式 (1) 检查全部已有结果，再进入第 3 节各算法的控制流。
+(a) 符号与维度由上表给出。(b) 式 (1) 是问题定义，不是从其他目标推导所得；它是有方向的比值，一般 $\mathrm{Sim}(p',p)\ne\mathrm{Sim}(p,p')$。(c) 它把“走已有路线的多少”变成可逐边累加、可在前缀上检查的量，是后续所有剪枝与接受判断的公共接口。(d) 得到候选路径后，先由式 (1) 检查全部已有结果，再进入第 3 节各算法的控制流。
 
-当 $\operatorname{Sim}(p',p)\le\theta$ 对所有 $p\in P$ 成立时，正文定义 $p'$ 为 $P$ 的替代路径。选择已有路径长度作分母而不用 Jaccard 距离，是为了避免共享长度相同、但候选路径自身很长时反而显得“更不相似”的情况。原文同时说明：只要后加入路径不短于先加入路径，单向检查即可保证两两满足限制，但完整证明因篇幅省略。
+当 $\mathrm{Sim}(p',p)\le\theta$ 对所有 $p\in P$ 成立时，正文定义 $p'$ 为 $P$ 的替代路径。选择已有路径长度作分母而不用 Jaccard 距离，是为了避免共享长度相同、但候选路径自身很长时反而显得“更不相似”的情况。原文同时说明：只要后加入路径不短于先加入路径，单向检查即可保证两两满足限制，但完整证明因篇幅省略。
 
 【补充】设先接受 $p_i$、后检查 $p_j$，且 $\ell(p_j)\ge\ell(p_i)$，两者共享边权为 $W_{ij}$，则反向比值不会更大：
 
 $$
 \begin{aligned}
-\operatorname{Sim}(p_j,p_i)
+\mathrm{Sim}(p_j,p_i)
 &=\frac{W_{ij}}{\ell(p_i)}\le\theta\\
 \Rightarrow\quad
-\operatorname{Sim}(p_i,p_j)
+\mathrm{Sim}(p_i,p_j)
 &=\frac{W_{ij}}{\ell(p_j)}
 \le\frac{W_{ij}}{\ell(p_i)}
 \le\theta .
@@ -73,7 +73,7 @@ $$
 
 这补全了原文省略的证明，也说明按长度顺序接受结果是“两两相异”定义能够简化为“只对已有结果检查”的关键。
 
-**边界约定不一致**：正文接受条件是 $\le\theta$，引理 1 和算法 1 却在 $\operatorname{Sim}\ge\theta$ 时剪枝，等号情形不能同时成立。论文在此处未明确说明最终采用哪一边界；当前仓库 C++ 实现采用严格接受 $\operatorname{Sim}<\theta$，见 `src/solver/exact_solver/multi_pass_solver.cpp:88` 和 `src/solver/heuristic_solver/SVP_plus_solver.cpp:33`。
+**边界约定不一致**：正文接受条件是 $\le\theta$，引理 1 和算法 1 却在 $\mathrm{Sim}\ge\theta$ 时剪枝，等号情形不能同时成立。论文在此处未明确说明最终采用哪一边界；当前仓库 C++ 实现采用严格接受 $\mathrm{Sim}<\theta$，见 `src/solver/exact_solver/multi_pass_solver.cpp:88` 和 `src/solver/heuristic_solver/SVP_plus_solver.cpp:33`。
 
 ### 1.3 运行例子
 
@@ -83,7 +83,7 @@ $$
 p_0=\langle(s,n_3),(n_3,n_5),(n_5,t)\rangle,\qquad \ell(p_0)=8 .
 $$
 
-路径 $p_1=\langle(s,n_3),(n_3,n_5),(n_5,n_4),(n_4,t)\rangle$ 长 9，与 $p_0$ 共享前两条边，故 $\operatorname{Sim}(p_1,p_0)=6/8=0.75$；路径 $p_2=\langle(s,n_3),(n_3,n_4),(n_4,t)\rangle$ 长 10，只共享 $(s,n_3)$，故 $\operatorname{Sim}(p_2,p_0)=3/8=0.375$。当 $\theta=0.5$ 时，只有 $p_2$ 能加入 $P=\{p_0\}$。
+路径 $p_1=\langle(s,n_3),(n_3,n_5),(n_5,n_4),(n_4,t)\rangle$ 长 9，与 $p_0$ 共享前两条边，故 $\mathrm{Sim}(p_1,p_0)=6/8=0.75$；路径 $p_2=\langle(s,n_3),(n_3,n_4),(n_4,t)\rangle$ 长 10，只共享 $(s,n_3)$，故 $\mathrm{Sim}(p_2,p_0)=3/8=0.375$。当 $\theta=0.5$ 时，只有 $p_2$ 能加入 $P=\lbrace p_0\rbrace$。
 
 ![图 2：带边权的运行示例](fig/fig2_running_example.png)
 
@@ -130,7 +130,7 @@ flowchart LR
 1. **初始化**
    - **输入**：$G=(N,E)$，含 $|N|$ 个节点、$|E|$ 条带正权有向边，以及标量 $s,t,\theta,k$。
    - **变换**：运行一次最短路搜索，得到边序列 $p_0(s\to t)$；论文允许使用 Dijkstra，优化版通过反向 Dijkstra 同时获得各节点到 $t$ 的距离下界。
-   - **输出**：$p_0$ 及 $\ell(p_0)$，初始化 $P_{LO}=\{p_0\}$，流向所有候选生成器。
+   - **输出**：$p_0$ 及 $\ell(p_0)$，初始化 $P_{LO}=\lbrace p_0\rbrace$，流向所有候选生成器。
    - **目的**：锚定最短结果，并提供重叠比式 (1) 的首个分母和共享边参照。
 
 2. **候选与重叠特征构造**
@@ -165,7 +165,7 @@ flowchart LR
 
 **核心机制**：式 (1) 的分子只随共享边增加，分母 $\ell(p_i)$ 在已有结果 $p_i$ 接受后固定。因此部分路径越扩展，它对固定 $p_i$ 的重叠比不会下降。这一单调性使部分路径可以在到达 $t$ 前被检查，也使 $V_{Sim}$ 能按新增边增量更新，而不必每次从头扫描两条完整路径。
 
-**输出与衔接**：初始化输出 $P_{LO}=\{p_0\}$；此后每个候选都被转成“长度 + 对全部已有结果的重叠比”，交给引理 1，完整候选还要通过最终接受检查。当前代码的分子同样累加共享边权、分母取参数 `another` 的路径成本，见 `src/util/path.cpp:126`。
+**输出与衔接**：初始化输出 $P_{LO}=\lbrace p_0\rbrace$；此后每个候选都被转成“长度 + 对全部已有结果的重叠比”，交给引理 1，完整候选还要通过最终接受检查。当前代码的分子同样累加共享边权、分母取参数 `another` 的路径成本，见 `src/util/path.cpp:126`。
 
 #### 3.2.2 两条剪枝引理：先保证可行，再保证最优
 
@@ -176,7 +176,7 @@ flowchart LR
 $$
 p\text{ 是 }P_{LO}\text{ 的替代路径}
 \quad\Longrightarrow\quad
-\operatorname{Sim}(p',p_i)\le\theta,
+\mathrm{Sim}(p',p_i)\le\theta,
 \qquad \forall p'\sqsubseteq p,\ \forall p_i\in P_{LO}.
 $$
 
@@ -190,20 +190,20 @@ p=q\circ r
 &\Rightarrow q\cap p_i\subseteq p\cap p_i\\
 &\Rightarrow \sum_{e\in q\cap p_i}w_e
 \le\sum_{e\in p\cap p_i}w_e\\
-&\Rightarrow \operatorname{Sim}(q,p_i)
+&\Rightarrow \mathrm{Sim}(q,p_i)
 =\frac{\sum_{e\in q\cap p_i}w_e}{\ell(p_i)}
 \le\frac{\sum_{e\in p\cap p_i}w_e}{\ell(p_i)}
-=\operatorname{Sim}(p,p_i).
+=\mathrm{Sim}(p,p_i).
 \end{aligned}
 $$
 
-分母 $\ell(p_i)$ 不变，因此扩展前缀只会保持或增大重叠比。若 $p$ 是替代路径，即 $\operatorname{Sim}(p,p_i)\le\theta$，则必有 $\operatorname{Sim}(q,p_i)\le\theta$；反之，一旦 $\operatorname{Sim}(q,p_i)>\theta$，它的任何扩展 $p$ 都满足 $\operatorname{Sim}(p,p_i)>\theta$，不可能再进入结果集。因此可以安全剪掉 $q$ 之后的整棵搜索子树。引理 1 只排除不可行前缀；保留下来的候选是否有望形成当前最短替代路径，再由引理 2 判断。
+分母 $\ell(p_i)$ 不变，因此扩展前缀只会保持或增大重叠比。若 $p$ 是替代路径，即 $\mathrm{Sim}(p,p_i)\le\theta$，则必有 $\mathrm{Sim}(q,p_i)\le\theta$；反之，一旦 $\mathrm{Sim}(q,p_i)>\theta$，它的任何扩展 $p$ 都满足 $\mathrm{Sim}(p,p_i)>\theta$，不可能再进入结果集。因此可以安全剪掉 $q$ 之后的整棵搜索子树。引理 1 只排除不可行前缀；保留下来的候选是否有望形成当前最短替代路径，再由引理 2 判断。
 
 **核心机制 B——引理 2（同节点标签支配）**：引理 2 比较两条从 $s$ 到同一节点 $n$ 的前缀 $p_i,p_j$。如果 $p_i$ 更短，并且它与当前结果集 $P$ 中每条路径的重叠比都不大于 $p_j$，那么 $p_j$ 就不可能属于当前 $P$ 的最短替代路径：
 
 $$
 \ell(p_i)<\ell(p_j),\qquad
-\forall p\in P:\ \operatorname{Sim}(p_i,p)\le\operatorname{Sim}(p_j,p)
+\forall p\in P:\ \mathrm{Sim}(p_i,p)\le\mathrm{Sim}(p_j,p)
 \quad\Longrightarrow\quad p_i\prec_P p_j .
 $$
 
@@ -214,14 +214,14 @@ $$
 \ell(p_i')
 &=\ell(p_i)+\ell(r)
 <\ell(p_j)+\ell(r)=\ell(p_j'),\\
-\operatorname{Sim}(p_i,p)\le\operatorname{Sim}(p_j,p)
+\mathrm{Sim}(p_i,p)\le\mathrm{Sim}(p_j,p)
 &\Rightarrow W(p_i,p)\le W(p_j,p)\\
 &\Rightarrow W(p_i',p)=W(p_i,p)+W(r,p)
 \le W(p_j,p)+W(r,p)=W(p_j',p)\\
-&\Rightarrow \operatorname{Sim}(p_i',p)
+&\Rightarrow \mathrm{Sim}(p_i',p)
 =\frac{W(p_i',p)}{\ell(p)}
 \le\frac{W(p_j',p)}{\ell(p)}
-=\operatorname{Sim}(p_j',p).
+=\mathrm{Sim}(p_j',p).
 \end{aligned}
 $$
 
@@ -409,7 +409,7 @@ std::vector<Path> svpPlus(
 
 #### 3.2.5 OnePass+：保留双剪枝，但取消重启
 
-**输入的精确构造**：初始状态与 MultiPass 相同，包含 $Q$、每节点 $\Lambda(n)$、标签重叠向量 $V_{Sim}$ 和 $P_{LO}=\{p_0\}$；差别只在结果接受后的控制流。
+**输入的精确构造**：初始状态与 MultiPass 相同，包含 $Q$、每节点 $\Lambda(n)$、标签重叠向量 $V_{Sim}$ 和 $P_{LO}=\lbrace p_0\rbrace$；差别只在结果接受后的控制流。
 
 **核心机制**：算法 3 复用 MultiPass 的 `Label` 和两条剪枝函数，但只初始化一次队列和标签集：
 
@@ -472,12 +472,12 @@ $$
 **核心机制 A——删边优先级**：对结果路径上的边 $e=(a,b)$，令 $E_{inc}(a)$ 为除来自 $b$ 外的入边，$E_{out}(b)$ 为除通向 $a$ 外的出边。对所有入边起点 $n_i$ 和出边终点 $n_j$ 求局部最短路，组成 $P_s$；其中经过 $e$ 的路径组成 $P_s'$，优先级为
 
 $$
-\operatorname{prio}(e)=|P_s'|.
+\mathrm{prio}(e)=|P_s'|.
 $$
 
-(a) $P_s$ 是局部节点对之间的最短路径集合，$P_s'$ 是其子集，优先值为非负整数。(b) 定义来自“越多最短路经过该边，删除后越可能立即造成绕行”的启发观察。(c) 它只是删边顺序，不是重叠约束或最优性证明。(d) 各边按此值进入 $H_i$，决定后续每次最短路查询作用于哪张删边图。原文例子中 $\operatorname{prio}(n_3,n_5)=3$，而 $(s,n_3)$ 和 $(n_5,t)$ 的优先级均为 0。
+(a) $P_s$ 是局部节点对之间的最短路径集合，$P_s'$ 是其子集，优先值为非负整数。(b) 定义来自“越多最短路经过该边，删除后越可能立即造成绕行”的启发观察。(c) 它只是删边顺序，不是重叠约束或最优性证明。(d) 各边按此值进入 $H_i$，决定后续每次最短路查询作用于哪张删边图。原文例子中 $\mathrm{prio}(n_3,n_5)=3$，而 $(s,n_3)$ 和 $(n_5,t)$ 的优先级均为 0。
 
-**核心机制 B——删边、查询与恢复**：`buildEdgeHeap` 按前述 $\operatorname{prio}(e)$ 建最大堆；`maxActiveOverlap` 和 `selectMaxOverlapHeap` 只考虑堆非空的已有结果：
+**核心机制 B——删边、查询与恢复**：`buildEdgeHeap` 按前述 $\mathrm{prio}(e)$ 建最大堆；`maxActiveOverlap` 和 `selectMaxOverlapHeap` 只考虑堆非空的已有结果：
 
 ```cpp
 // graph/src/dst/theta/k 的含义同 multiPass，返回删边搜索接受的路径
@@ -577,7 +577,7 @@ MultiPass 和 OnePass+ 在 $\theta\approx0.3$ 出现局部耗时峰值，作者�
 
 ### 4.4 大图与大 $k$ 的可扩展性
 
-MultiPass 和 OnePass+ 在 $k>2$ 时即使对 Denver 也可能过于昂贵，因此大图实验聚焦 ESX 与 SVP+，取 $k\in\{4,8,12,16\}$。San Francisco 和 Colorado 上 ESX 全面更快；Denver 和 New York 上 ESX 只在小 $k$ 时更快，$k=12,16$ 时 SVP+ 更快。
+MultiPass 和 OnePass+ 在 $k>2$ 时即使对 Denver 也可能过于昂贵，因此大图实验聚焦 ESX 与 SVP+，取 $k\in\lbrace 4,8,12,16\rbrace$。San Francisco 和 Colorado 上 ESX 全面更快；Denver 和 New York 上 ESX 只在小 $k$ 时更快，$k=12,16$ 时 SVP+ 更快。
 
 ![图 10：ESX 与 SVP+ 的大图扩展性](fig/fig10_scalability.png)
 

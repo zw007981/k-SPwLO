@@ -27,12 +27,6 @@ k-Shortest Paths with Limited Overlap(k-SPwLO)的C++实现，用于在有向正�
     }
 ```
 
-### 1.3. 性能对比
-
-在 Release 构建目录运行 `./bench_solver`，对比五种算法在示例地图上的四组固定查询。每行显示耗时、迭代次数、返回条数与请求条数（`paths`）及各路径总权重（`costs`）。地图加载、预热和结果校验均在计时循环外。
-
-用 `./bench_solver --benchmark_filter='k5/'` 只看 K = 5 的结果。`--full` 运行原有的 1,485 组基准，`--stats` 显示搜索统计，更多选项见 `./bench_solver --help`。
-
 ## 2. 效果示例
 
 ### 2.1. MultiPass
