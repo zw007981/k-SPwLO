@@ -217,6 +217,7 @@ ShortestPaths AStarSolver::Search(const MapInterface& map, NodeID root, bool for
     std::deque<NodeID> pending;
     using Key = std::pair<double, NodeID>;
     auto queue = createEmptyMinPriQueue<NodeID, Key>();
+    queue.reserve(count);
     tree.distance[root] = 0;
     queue.push(root, Key{0, root});
     while (!queue.empty()) {
